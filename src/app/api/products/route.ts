@@ -29,11 +29,17 @@ export const GET = withApi(async (req) => {
   // models, the same model string). This avoids unrelated products matching
   // because one word appears in the name and another in a code or location.
   const searchTokens = q.split(/\s+/).filter(Boolean);
-  if (searchTokens.length) {
-    const allTermsPattern = new RegExp(
-      searchTokens.map((token) => `(?=.*${escapeRegex(token)})`).join("") + ".*",
-      "i"
-    );
+  // Match complete alphanumeric terms, so searching "Spark 5" does not
+  // treat the digit in a different model code such as "KI5q" as model 5.
+  const allTermsPattern = searchTokens.length
+    ? new RegExp(
+        searchTokens
+          .map((token) => `(?=.*(^|[^A-Za-z0-9])${escapeRegex(token)}($|[^A-Za-z0-9]))`)
+          .join("") + ".*",
+        "i"
+      )
+    : null;
+  if (allTermsPattern) {
     and.push({
       $or: [
         { name: allTermsPattern },
@@ -79,10 +85,8 @@ export const GET = withApi(async (req) => {
 
   const dataWithMatches = data.map((product) => ({
     ...product,
-    matchedCompatibleModels: q
-      ? (product.compatibleModels ?? []).filter((model) =>
-          q.split(/\s+/).filter(Boolean).every((token) => rx(token).test(model))
-        )
+    matchedCompatibleModels: allTermsPattern
+      ? (product.compatibleModels ?? []).filter((model) => allTermsPattern.test(model))
       : [],
   }));
 
