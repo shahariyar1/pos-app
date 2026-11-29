@@ -1,6 +1,6 @@
 
 import { NextResponse } from "next/server";
-import { withApi, rx, type MongoFilter } from "@/lib/api-handler";
+import { withApi, rx, escapeRegex, type MongoFilter } from "@/lib/api-handler";
 import { backfillGroupsOnce } from "@/lib/backfill-groups";
 import { backfillWarrantyOnce } from "@/lib/backfill-warranty";
 import {
@@ -25,16 +25,22 @@ export const GET = withApi(async (req) => {
 
   const and: MongoFilter[] = [{ isActive: true }];
 
-  // Search by name, code, location, family code
-  // and all compatible phone models.
-  for (const token of q.split(/\s+/).filter(Boolean)) {
+  // Every search word must match the same field (and, for compatible
+  // models, the same model string). This avoids unrelated products matching
+  // because one word appears in the name and another in a code or location.
+  const searchTokens = q.split(/\s+/).filter(Boolean);
+  if (searchTokens.length) {
+    const allTermsPattern = new RegExp(
+      searchTokens.map((token) => `(?=.*${escapeRegex(token)})`).join("") + ".*",
+      "i"
+    );
     and.push({
       $or: [
-        { name: rx(token) },
-        { code: rx(token) },
-        { location: rx(token) },
-        { familyCode: rx(token) },
-        { compatibleModels: rx(token) },
+        { name: allTermsPattern },
+        { code: allTermsPattern },
+        { location: allTermsPattern },
+        { familyCode: allTermsPattern },
+        { compatibleModels: allTermsPattern },
       ],
     });
   }
