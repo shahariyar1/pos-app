@@ -31,7 +31,7 @@ export const GET = withApi(async (req) => {
   const searchTokens = q
     .replace(/([a-z])([0-9])/gi, "$1 $2")
     .replace(/([0-9])([a-z])/gi, "$1 $2")
-    .split(/\\s+/)
+    .split(/\s+/)
     .filter(Boolean);
   const allTermsPattern = searchTokens.length
     ? new RegExp(
