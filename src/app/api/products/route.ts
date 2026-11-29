@@ -25,17 +25,17 @@ export const GET = withApi(async (req) => {
 
   const and: MongoFilter[] = [{ isActive: true }];
 
-  // Every search word must match the same field (and, for compatible
-  // models, the same model string). This avoids unrelated products matching
-  // because one word appears in the name and another in a code or location.
-  const searchTokens = q.split(/\s+/).filter(Boolean);
-  // Match complete alphanumeric terms, so searching "Spark 5" does not
-  // treat the digit in a different model code such as "KI5q" as model 5.
+  // Treat letter/number transitions as token boundaries, so "Spark5Pro"
+  // and "Spark 5 Pro" become the same query. Allow optional separators
+  // between tokens, but require the full ordered model tokens to match.
+  const searchTokens = q
+    .replace(/([a-z])([0-9])/gi, "$1 $2")
+    .replace(/([0-9])([a-z])/gi, "$1 $2")
+    .split(/\\s+/)
+    .filter(Boolean);
   const allTermsPattern = searchTokens.length
     ? new RegExp(
-        searchTokens
-          .map((token) => `(?=.*(^|[^A-Za-z0-9])${escapeRegex(token)}($|[^A-Za-z0-9]))`)
-          .join("") + ".*",
+        `(^|[^A-Za-z0-9])${searchTokens.map(escapeRegex).join("[^A-Za-z0-9]*")}($|[^A-Za-z0-9])`,
         "i"
       )
     : null;
