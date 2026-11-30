@@ -1,3 +1,5 @@
+import type { Cache, State } from "swr";
+
 const STORAGE_PREFIX = "memo-pos:swr:v1:";
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
@@ -5,7 +7,7 @@ const MAX_AGE_MS = 24 * 60 * 60 * 1000;
  * Persist owner API responses locally so the POS can paint its last loaded
  * data immediately after the browser/app is reopened.
  */
-class PersistentSWRCache extends Map<string, any> {
+class PersistentSWRCache extends Map<string, State<any, any>> implements Cache<any> {
   constructor() {
     super();
     if (typeof window === "undefined") return;
@@ -33,7 +35,7 @@ class PersistentSWRCache extends Map<string, any> {
     }
   }
 
-  override set(key: string, value: unknown) {
+  override set(key: string, value: State<any, any>) {
     super.set(key, value);
     if (typeof window === "undefined" || !key.startsWith("/api/")) return this;
     if (key.startsWith("/api/auth/") || key.startsWith("/api/portal/") || key === "/api/owner/badges") return this;
