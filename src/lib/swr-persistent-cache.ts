@@ -73,3 +73,14 @@ class PersistentSWRCache extends Map<string, unknown> implements Cache<unknown> 
 }
 
 export const createPersistentSWRCache = () => new PersistentSWRCache();
+
+export function clearPersistentSWRCache() {
+  if (typeof window === "undefined") return;
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(STORAGE_PREFIX)) localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage cleanup errors; logout still proceeds.
+  }
+}
