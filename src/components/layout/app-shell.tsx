@@ -39,7 +39,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <SWRConfig value={{ fetcher, keepPreviousData: true, revalidateOnFocus: false }}>
+    <SWRConfig value={{
+      fetcher,
+      keepPreviousData: true,
+      // Reuse loaded page data while navigating instead of requesting it again.
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      revalidateIfStale: false,
+      dedupingInterval: 60_000,
+    }}>
       <div className="min-h-dvh sm:pl-16 lg:pl-56">
         {/* Side rail: icons on tablets, labels on desktops */}
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-16 flex-col border-r bg-card sm:flex lg:w-56">
