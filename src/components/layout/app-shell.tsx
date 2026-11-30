@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { Flame, Inbox, LayoutDashboard, LogOut, Package, Search, ShoppingCart, Users } from "lucide-react";
-import useSWR, { SWRConfig } from "swr";
+import useSWR, { SWRConfig, useSWRConfig } from "swr";
 import { CommandPalette } from "@/components/command-palette";
 import { OfflineBanner } from "@/components/offline-banner";
 import { Button } from "@/components/ui/button";
 import { useMounted } from "@/hooks/use-mounted";
 import { api, fetcher } from "@/lib/fetcher";
+import { clearPersistentSWRCache, createPersistentSWRCache } from "@/lib/swr-persistent-cache";
 import { cn } from "@/lib/utils";
 import { cartCount, useCart } from "@/stores/cart-store";
 import { useUi } from "@/stores/ui-store";
@@ -21,6 +23,22 @@ const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/customers", label: "Customers", icon: Users },
 ];
+
+function AppCacheRevalidator() {
+  const { mutate } = useSWRConfig();
+
+  useEffect(() => {
+    const handleRevalidate = (event: Event) => {
+      const prefix = (event as CustomEvent<{ prefix?: string }>).detail?.prefix;
+      if (!prefix) return;
+      void mutate((key) => typeof key === "string" && key.startsWith(prefix));
+    };
+    window.addEventListener("memo-pos:revalidate", handleRevalidate);
+    return () => window.removeEventListener("memo-pos:revalidate", handleRevalidate);
+  }, [mutate]);
+
+  return null;
+}
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -35,11 +53,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   async function logout() {
     await api("/api/auth/owner-logout", { method: "POST" }).catch(() => {});
+    clearPersistentSWRCache();
     window.location.href = "/owner-login";
   }
 
   return (
-    <SWRConfig value={{ fetcher, keepPreviousData: true, revalidateOnFocus: false }}>
+    <SWRConfig value={{
+      fetcher,
+      provider: createPersistentSWRCache,
+      keepPreviousData: true,
+      // Reuse cached data during navigation; refresh quietly when the app regains focus.
+      revalidateOnFocus: true,
+      revalidateOnReconnect: true,
+      revalidateIfStale: false,
+      dedupingInterval: 60_000,
+    }}>
+      <AppCacheRevalidator />
       <div className="min-h-dvh sm:pl-16 lg:pl-56">
         {/* Side rail: icons on tablets, labels on desktops */}
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-16 flex-col border-r bg-card sm:flex lg:w-56">

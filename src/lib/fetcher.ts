@@ -65,8 +65,13 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
 export const fetcher = <T>(url: string) => api<T>(url);
 
 /** Re-fetch every SWR key that starts with the prefix, e.g. revalidate("/api/products"). */
-export const revalidate = (prefix: string) =>
-  mutate((key) => typeof key === "string" && key.startsWith(prefix));
+export const revalidate = (prefix: string) => {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("memo-pos:revalidate", { detail: { prefix } }));
+  }
+  // Keep the default cache working for layouts that do not use the owner cache provider.
+  return mutate((key) => typeof key === "string" && key.startsWith(prefix));
+};
 
 export function qs(params: Record<string, string | number | undefined | null>) {
   const sp = new URLSearchParams();
