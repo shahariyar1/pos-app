@@ -10,7 +10,7 @@ import { OfflineBanner } from "@/components/offline-banner";
 import { Button } from "@/components/ui/button";
 import { useMounted } from "@/hooks/use-mounted";
 import { api, fetcher } from "@/lib/fetcher";
-import { createPersistentSWRCache } from "@/lib/swr-persistent-cache";
+import { clearPersistentSWRCache, createPersistentSWRCache } from "@/lib/swr-persistent-cache";
 import { cn } from "@/lib/utils";
 import { cartCount, useCart } from "@/stores/cart-store";
 import { useUi } from "@/stores/ui-store";
@@ -53,6 +53,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   async function logout() {
     await api("/api/auth/owner-logout", { method: "POST" }).catch(() => {});
+    clearPersistentSWRCache();
     window.location.href = "/owner-login";
   }
 
