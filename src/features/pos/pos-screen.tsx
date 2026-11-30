@@ -120,7 +120,7 @@ export function PosScreen({ initialQuery, initialGroup }: { initialQuery: string
   const items = useCart((s) => s.items);
   const addProduct = useCart((s) => s.addProduct);
 
-  const { data, isLoading, isValidating } = useSWR<ProductsResponse>(`/api/products${qs({ q: debounced, group, limit })}`, fetcher);
+  const { data, isLoading, isValidating } = useSWR<ProductsResponse>(`/api/products${qs({ q: debounced, group, stock: "in", limit })}`, fetcher);
 
   useEffect(() => {
     setLimit(60);
