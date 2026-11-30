@@ -36,7 +36,7 @@ export const GET = withApi(async (req) => {
   // If the query ends in a number, allow a letter suffix (for example,
   // "FC 25" should match "FC 25W"), but never another digit (so
   // "Spark 5" does not match "Spark 50"). Text-ending queries stay exact.
-  const finalTokenIsNumeric = /\\d$/.test(searchTokens.at(-1) ?? "");
+  const finalTokenIsNumeric = /\d$/.test(searchTokens.at(-1) ?? "");
   const trailingBoundary = finalTokenIsNumeric ? "($|[^0-9])" : "($|[^A-Za-z0-9])";
   const allTermsPattern = searchTokens.length
     ? new RegExp(
