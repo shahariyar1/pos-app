@@ -1,5 +1,3 @@
-import type { Cache } from "swr";
-
 const STORAGE_PREFIX = "memo-pos:swr:v1:";
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
@@ -7,7 +5,7 @@ const MAX_AGE_MS = 24 * 60 * 60 * 1000;
  * Persist owner API responses locally so the POS can paint its last loaded
  * data immediately after the browser/app is reopened.
  */
-class PersistentSWRCache extends Map<string, unknown> implements Cache<unknown> {
+class PersistentSWRCache extends Map<string, any> {
   constructor() {
     super();
     if (typeof window === "undefined") return;
