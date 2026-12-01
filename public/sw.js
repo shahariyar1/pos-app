@@ -80,7 +80,9 @@ self.addEventListener("fetch", (event) => {
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
-        if (!isLogin && response.ok && response.type === "basic") {
+        const finalPath = new URL(response.url || request.url).pathname;
+        const endedAtLogin = finalPath.startsWith("/owner-login") || finalPath.startsWith("/login");
+        if (!isLogin && !endedAtLogin && !response.redirected && response.ok && response.type === "basic") {
           const cache = await caches.open(PAGE_CACHE);
           await cache.put(request, response.clone());
         }
