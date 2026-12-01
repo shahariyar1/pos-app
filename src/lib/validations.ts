@@ -367,6 +367,8 @@ export const placeOrderSchema = z.object({
 });
 
 export const confirmOrderSchema = z.object({
+  customerName: z.string().trim().min(1, "Enter the customer name").max(120),
+  customerAddress: z.string().trim().min(3, "Enter the customer address").max(200),
   items: z
     .array(
       z.object({

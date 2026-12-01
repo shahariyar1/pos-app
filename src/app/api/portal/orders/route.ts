@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { withApi, HttpError } from "@/lib/api-handler";
 import { requireAccount } from "@/lib/guards";
+import { getSession } from "@/lib/session";
 import { normalizePhone } from "@/lib/phone";
 import { round2 } from "@/lib/utils";
 import { placeOrderSchema } from "@/lib/validations";
@@ -24,10 +25,11 @@ export const GET = withApi(async () => {
  * Prices are copied from the shop's price list at this moment; the owner reviews and confirms it into a memo.
  */
 export const POST = withApi(async (req) => {
-  const account = await requireAccount();
+  const session = await getSession("customer");
+  const account = session ? await requireAccount() : null;
   const b = placeOrderSchema.parse(await req.json());
 
-  let phone = account.phone ?? "";
+  let phone = account?.phone ?? "";
   if (b.phone) {
     const n = normalizePhone(b.phone);
     if (!n) throw new HttpError(400, "Enter a mobile number like 01XXXXXXXXX");
@@ -35,7 +37,8 @@ export const POST = withApi(async (req) => {
   }
   if (!phone) throw new HttpError(400, "A phone number is required to place an order");
 
-  const waiting = await Order.countDocuments({ account: account._id, status: "pending" });
+  const waitingFilter = account ? { account: account._id, status: "pending" } : { phone, account: { $exists: false }, status: "pending" };
+  const waiting = await Order.countDocuments(waitingFilter);
   if (waiting >= 5) throw new HttpError(429, "You already have 5 orders waiting for the shop. Please wait for them to be confirmed.");
 
   // A product can be stocked on more than one shelf (several records). Customers order "the product";
@@ -66,17 +69,16 @@ export const POST = withApi(async (req) => {
     }
   }
 
-  if (phone !== account.phone) {
+  if (account && phone !== account.phone) {
     account.phone = phone; // remember it for next time
     await account.save();
   }
 
   const order = await Order.create({
     orderNo: await nextOrderNo(),
-    account: account._id,
-    customer: account.customer,
-    shopName: account.shopName,
-    address: account.address,
+    ...(account ? { account: account._id, customer: account.customer } : {}),
+    shopName: account?.shopName ?? "Guest customer",
+    address: account?.address ?? "",
     phone,
     items,
     subtotal: round2(items.reduce((s, i) => s + i.qty * i.unitPrice, 0)),
