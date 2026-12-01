@@ -12,14 +12,14 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** Warns when the phone loses its connection, because sales are saved to the online database. */
+/** Explains the current read-only offline mode. Sales and stock changes still require the server. */
 export function OfflineBanner() {
   const online = useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
   if (online) return null;
   return (
     <div role="status" className="flex items-center gap-2 bg-warn-soft px-4 py-2 text-sm font-medium text-warn">
       <WifiOff className="size-4 shrink-0" aria-hidden />
-      No internet. You can look around, but sales and changes cannot be saved until you are back online.
+      Offline mode: previously opened pages and cached data may be viewed. Sales and stock changes need internet.
     </div>
   );
 }

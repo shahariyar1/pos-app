@@ -54,6 +54,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   async function logout() {
     await api("/api/auth/owner-logout", { method: "POST" }).catch(() => {});
     clearPersistentSWRCache();
+    // Remove private offline pages and API snapshots when the owner signs out.
+    navigator.serviceWorker?.controller?.postMessage({ type: "CLEAR_PRIVATE_CACHE" });
     window.location.href = "/owner-login";
   }
 
