@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import useSWR, { SWRConfig, mutate } from "swr";
-import { ClipboardList, Hourglass, LogOut, ShoppingCart, Store, User } from "lucide-react";
+import { ClipboardList, Hourglass, LogIn, LogOut, ShoppingCart, Store, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { OfflineBanner } from "@/components/offline-banner";
@@ -19,6 +19,7 @@ const NAV = [
   { href: "/shop/cart", label: "Cart", icon: ShoppingCart },
   { href: "/shop/orders", label: "My orders", icon: ClipboardList },
   { href: "/shop/account", label: "My account", icon: User },
+  { href: "/login", label: "Login", icon: LogIn },
 ];
 
 function Notice({ icon: Icon, title, children }: { icon: typeof Hourglass; title: string; children: React.ReactNode }) {
@@ -35,7 +36,7 @@ function Notice({ icon: Icon, title, children }: { icon: typeof Hourglass; title
   );
 }
 
-/** Customer layout: shop, cart, orders, account. No counter, dashboard or other customers. */
+/** Customer layout: public shop/cart for guests; orders/account for signed-in customers. */
 export function PortalShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -43,7 +44,9 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const count = usePortalCart((s) => portalCount(s.items));
   const { data: me, error } = useSWR<PortalMe>("/api/portal/me", fetcher);
   const isGuest = error instanceof ApiError && error.status === 401;
-  const visibleNav = isGuest ? NAV.filter((item) => item.href === "/shop" || item.href === "/shop/cart") : NAV;
+  const visibleNav = isGuest
+    ? NAV.filter((item) => item.href === "/shop" || item.href === "/shop/cart" || item.href === "/login")
+    : NAV.filter((item) => item.href !== "/login");
 
   async function logout() {
     await api("/api/portal/logout", { method: "POST" }).catch(() => {});
@@ -118,7 +121,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         <OfflineBanner />
         <main className="mx-auto max-w-5xl p-4 pb-24 sm:pb-6">{children}</main>
 
-        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 border-t bg-card sm:hidden">
+        <nav aria-label="Main" className={cn("fixed inset-x-0 bottom-0 z-30 grid border-t bg-card sm:hidden", isGuest ? "grid-cols-3" : "grid-cols-2")}>
           {visibleNav.map(({ href, label, icon: Icon }) => {
             const active = href === "/shop" ? pathname === "/shop" : pathname.startsWith(href);
             return (
