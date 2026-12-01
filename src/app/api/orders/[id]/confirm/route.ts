@@ -25,11 +25,28 @@ export const POST = withApi<Ctx>(async (req, { params }) => {
   if (order.status !== "pending") throw new HttpError(409, `This order is already ${order.status}`);
 
   let customer = order.customer ? await Customer.findById(order.customer).lean() : null;
-  if (!customer) {
+  if (!customer && order.account) {
     const account = await Account.findById(order.account).select("customer").lean();
     if (account?.customer) customer = await Customer.findById(account.customer).lean();
   }
-  if (!customer) throw new HttpError(409, "This shop has no customer record yet. Approve its account first.");
+  if (!customer && order.phone) {
+    customer = await Customer.findOne({ phone: order.phone }).lean();
+    if (!customer) {
+      const created = await Customer.create({
+        name: b.customerName,
+        nameLower: `${b.customerName.toLowerCase()}-${order.phone}`,
+        phone: order.phone,
+        address: b.customerAddress,
+        dueBalance: 0,
+      });
+      customer = created.toObject();
+    }
+  }
+  if (!customer) throw new HttpError(409, "A valid customer phone number is required.");
+  await Customer.updateOne(
+    { _id: customer._id },
+    { $set: { name: b.customerName, address: b.customerAddress, phone: order.phone || customer.phone } },
+  );
 
   const ordered = new Map(order.items.map((i) => [String(i.product), i]));
   for (const it of b.items) {
@@ -62,7 +79,7 @@ export const POST = withApi<Ctx>(async (req, { params }) => {
       invoiceNo: await nextInvoiceNo(),
       customer: customer._id,
       customerName: customer.name,
-      customerAddress: order.address || customer.address || "",
+      customerAddress: b.customerAddress,
       dsr: b.dsr,
       items: lines,
       subtotal,
@@ -82,6 +99,9 @@ export const POST = withApi<Ctx>(async (req, { params }) => {
 
     order.set("items", lines.map((l) => ({ product: l.product, name: l.name, code: l.code, qty: l.qty, unitPrice: l.unitPrice })));
     order.subtotal = subtotal;
+    order.customer = customer._id;
+    order.shopName = b.customerName;
+    order.address = b.customerAddress;
     order.status = "confirmed";
     order.sale = sale._id;
     order.invoiceNo = sale.invoiceNo;
