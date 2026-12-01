@@ -42,6 +42,8 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const mounted = useMounted();
   const count = usePortalCart((s) => portalCount(s.items));
   const { data: me, error } = useSWR<PortalMe>("/api/portal/me", fetcher);
+  const isGuest = error instanceof ApiError && error.status === 401;
+  const visibleNav = isGuest ? NAV.filter((item) => item.href === "/shop" || item.href === "/shop/cart") : NAV;
 
   async function logout() {
     await api("/api/portal/logout", { method: "POST" }).catch(() => {});
@@ -89,7 +91,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               {SHOP_NAME}
             </Link>
             <nav aria-label="Main" className="ml-4 hidden gap-1 sm:flex">
-              {NAV.map(({ href, label, icon: Icon }) => {
+              {visibleNav.map(({ href, label, icon: Icon }) => {
                 const active = href === "/shop" ? pathname === "/shop" : pathname.startsWith(href);
                 return (
                   <Link
@@ -106,18 +108,18 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                 );
               })}
             </nav>
-            <span className="ml-auto hidden max-w-48 truncate text-sm text-muted-foreground sm:block">{me?.shopName}</span>
-            <Button variant="ghost" size="icon" className="ml-auto sm:ml-0" aria-label="Log out" onClick={logout}>
+            <span className="ml-auto hidden max-w-48 truncate text-sm text-muted-foreground sm:block">{me?.shopName ?? (isGuest ? "Browse as guest" : "")}</span>
+            {!isGuest && <Button variant="ghost" size="icon" className="ml-auto sm:ml-0" aria-label="Log out" onClick={logout}>
               <LogOut className="size-4" />
-            </Button>
+            </Button>}
           </div>
         </header>
 
         <OfflineBanner />
         <main className="mx-auto max-w-5xl p-4 pb-24 sm:pb-6">{children}</main>
 
-        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t bg-card sm:hidden">
-          {NAV.map(({ href, label, icon: Icon }) => {
+        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 border-t bg-card sm:hidden">
+          {visibleNav.map(({ href, label, icon: Icon }) => {
             const active = href === "/shop" ? pathname === "/shop" : pathname.startsWith(href);
             return (
               <Link
