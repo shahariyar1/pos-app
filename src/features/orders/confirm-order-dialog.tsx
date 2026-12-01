@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { api, errorMessage, fetcher, revalidate } from "@/lib/fetcher";
 import { printSale } from "@/lib/print-memo";
@@ -28,6 +29,8 @@ export function ConfirmOrderDialog({ order, onClose }: { order: OwnerOrder | nul
   const [lines, setLines] = useState<Line[]>(() =>
     (order?.items ?? []).map((i) => ({ productId: i.product, name: i.name, code: i.code, qty: i.qty, unitPrice: i.unitPrice })),
   );
+  const [customerName, setCustomerName] = useState(order?.shopName === "Guest customer" ? "" : order?.shopName ?? "");
+  const [customerAddress, setCustomerAddress] = useState(order?.address ?? "");
   const [dsr, setDsr] = useState(order?.dsr ?? "");
   const [paid, setPaid] = useState("");
   const [discountText, setDiscountText] = useState("");
@@ -53,7 +56,7 @@ export function ConfirmOrderDialog({ order, onClose }: { order: OwnerOrder | nul
     try {
       const res = await api<{ sale: Sale; orderNo: string }>(`/api/orders/${current._id}/confirm`, {
         method: "POST",
-        body: JSON.stringify({ items: lines.map((l) => ({ productId: l.productId, qty: l.qty, unitPrice: l.unitPrice })), paid: received, dsr, discount }),
+        body: JSON.stringify({ customerName, customerAddress, items: lines.map((l) => ({ productId: l.productId, qty: l.qty, unitPrice: l.unitPrice })), paid: received, dsr, discount }),
       });
       toast.success(`${res.sale.invoiceNo} created for ${current.shopName}`, {
         description: `From ${res.orderNo}`,
@@ -74,9 +77,20 @@ export function ConfirmOrderDialog({ order, onClose }: { order: OwnerOrder | nul
         <DialogHeader>
           <DialogTitle>Confirm {current.orderNo}</DialogTitle>
           <DialogDescription>
-            {current.shopName}{current.phone ? ` · ${current.phone}` : ""}. This becomes a memo and takes the items out of stock.
+            {current.shopName}{current.phone ? ` · ${current.phone}` : ""}. Add the customer name and address before confirming this memo.
           </DialogDescription>
         </DialogHeader>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="co-customer-name">Customer name</Label>
+            <Input id="co-customer-name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Customer name" maxLength={120} />
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="co-customer-address">Customer address</Label>
+            <Textarea id="co-customer-address" value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} placeholder="Customer address" rows={2} maxLength={200} />
+          </div>
+        </div>
 
         <ul className="space-y-2">
           {lines.map((l) => (
@@ -151,7 +165,7 @@ export function ConfirmOrderDialog({ order, onClose }: { order: OwnerOrder | nul
           <Button variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={confirm} disabled={busy || lines.length === 0}>
+          <Button onClick={confirm} disabled={busy || lines.length === 0 || !customerName.trim() || customerAddress.trim().length < 3}>
             {busy ? "Creating memo…" : "Confirm and create memo"}
           </Button>
         </DialogFooter>
