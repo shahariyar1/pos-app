@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { withApi, rx, type MongoFilter } from "@/lib/api-handler";
-import { requireAccount } from "@/lib/guards";
 import { SELECT, mergeProducts, viewsForIds } from "@/lib/portal-products";
 import { Product } from "@/models/product";
 
@@ -12,7 +11,6 @@ const isId = (s: string) => /^[a-f\d]{24}$/i.test(s);
  *  - otherwise   : search / group filter, merged so one product is one card, with ?limit= for "show more"
  */
 export const GET = withApi(async (req) => {
-  await requireAccount();
   const sp = req.nextUrl.searchParams;
 
   const idsParam = sp.get("ids");
