@@ -41,7 +41,11 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
 
   const responseText = await res.text();
 
-  if (res.status === 401 && typeof window !== "undefined") {
+  if (
+    res.status === 401 &&
+    typeof window !== "undefined" &&
+    !url.startsWith("/api/portal/me")
+  ) {
     const here = window.location.pathname;
     if (!here.startsWith("/login") && !here.startsWith("/owner-login")) {
       window.location.href = here.startsWith("/shop") ? "/login" : "/owner-login";
