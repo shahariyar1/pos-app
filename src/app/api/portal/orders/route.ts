@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { withApi, HttpError } from "@/lib/api-handler";
 import { requireAccount } from "@/lib/guards";
+import { getSession } from "@/lib/session";
 import { normalizePhone } from "@/lib/phone";
 import { round2 } from "@/lib/utils";
 import { placeOrderSchema } from "@/lib/validations";
@@ -24,7 +25,8 @@ export const GET = withApi(async () => {
  * Prices are copied from the shop's price list at this moment; the owner reviews and confirms it into a memo.
  */
 export const POST = withApi(async (req) => {
-  const account = await requireAccount().catch(() => null);
+  const session = await getSession("customer");
+  const account = session ? await requireAccount() : null;
   const b = placeOrderSchema.parse(await req.json());
 
   let phone = account?.phone ?? "";
