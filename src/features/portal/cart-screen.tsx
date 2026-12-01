@@ -58,7 +58,7 @@ export function CartScreen() {
       clear();
       revalidate("/api/portal");
       toast.success(`Order ${res.orderNo} sent`, { description: "The shop will confirm it soon." });
-      router.push("/shop/orders");
+      router.push("/shop");
     } catch (e) {
       toast.error(errorMessage(e));
       setBusy(false);
