@@ -99,7 +99,7 @@ export const useCart = create<CartState>()(
           toast.error(errorMessage(e));
           return;
         }
-        set((s) => ({ items: s.items.map((i) => (i.productId === productId ? { ...i, qty: i.qty + delta } : i)) }));
+        set((s) => ({ items: s.items.map((i) => (i.productId === productId ? { ...i, qty: i.qty + delta, replacementQty: Math.min(i.replacementQty ?? 0, i.qty + delta) } : i)) }));
         revalidate("/api/products");
       },
 
@@ -113,7 +113,7 @@ export const useCart = create<CartState>()(
           toast.error(errorMessage(e));
           return;
         }
-        set((s) => ({ items: s.items.map((i) => (i.productId === productId ? { ...i, qty: next } : i)) }));
+        set((s) => ({ items: s.items.map((i) => (i.productId === productId ? { ...i, qty: next, replacementQty: Math.min(i.replacementQty ?? 0, next) } : i)) }));
         revalidate("/api/products");
       },
 
