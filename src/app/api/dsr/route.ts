@@ -23,7 +23,7 @@ export const GET = withApi(async (req) => {
         { $unwind: { path: "$items", preserveNullAndEmptyArrays: true } },
         { $group: {
           _id: { dsr: "$dsr", invoiceNo: "$invoiceNo", subtotal: "$subtotal", returnTotal: "$returnTotal", discount: "$discount", dueAfter: "$dueAfter" },
-          itemProfit: { $sum: { $multiply: [{ $subtract: ["$items.unitPrice", "$items.costPrice"] }, "$items.qty"] } },
+          itemProfit: { $sum: { $multiply: [{ $subtract: ["$items.unitPrice", "$items.costPrice"] }, { $subtract: ["$items.qty", { $ifNull: ["$items.replacementQty", 0] }] }] } },
         } },
         { $group: {
           _id: "$_id.dsr",
