@@ -36,7 +36,7 @@ export const GET = withApi(async (req) => {
           {
             $group: {
               _id: null,
-              profit: { $sum: { $multiply: [{ $subtract: ["$items.unitPrice", "$items.costPrice"] }, "$items.qty"] } },
+              profit: { $sum: { $multiply: [{ $subtract: ["$items.unitPrice", "$items.costPrice"] }, { $subtract: ["$items.qty", { $ifNull: ["$items.replacementQty", 0] }] }] } },
             },
           },
         ]),
