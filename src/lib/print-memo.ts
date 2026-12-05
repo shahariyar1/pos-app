@@ -21,7 +21,7 @@ export function printSale(sale: Sale) {
     .filter((i) => (i.replacementQty ?? 0) > 0)
     .map(
       (i) =>
-        `<tr><td>${esc(i.name)}<small>${esc(i.code)} · ${i.replacementQty} free replacement</small></td><td class="r">0</td><td class="r">${formatMoney(0)}</td><td class="r">${formatMoney(0)}</td></tr>`,
+        `<tr><td>${esc(i.name)}<small>${esc(i.code)}</small></td><td class="r">${i.replacementQty}</td><td class="r">${formatMoney(0)}</td><td class="r">${formatMoney(0)}</td></tr>`,
     )
     .join("");
 
