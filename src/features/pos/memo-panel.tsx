@@ -94,7 +94,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
   const setDsr = useCart((s) => s.setDsr);
   const [dsrOpen, setDsrOpen] = useState(false);
   const { data: dsrList } = useSWR<DsrResponse>("/api/dsr", fetcher);
-  const { changeQty, setQty, removeItem, setPrice, setPaid, discard, reset } = useCart.getState();
+  const { changeQty, setQty, removeItem, setPrice, setReplacementQty, setPaid, discard, reset } = useCart.getState();
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
 
@@ -123,7 +123,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
           customerName: customer.name.trim(),
           customerAddress: customer.address?.trim() ?? "",
           dsr,
-          items: items.map((i) => ({ productId: i.productId, qty: i.qty, unitPrice: i.unitPrice })),
+          items: items.map((i) => ({ productId: i.productId, qty: i.qty, replacementQty: i.replacementQty ?? 0, unitPrice: i.unitPrice })),
           paid: type === "instant" ? payable : received,
           discount,
           type,
@@ -238,6 +238,8 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
           <ul className="space-y-2">
             {items.map((item) => {
               const changed = item.unitPrice !== item.defaultPrice;
+              const replacementQty = item.replacementQty ?? 0;
+              const chargedQty = item.qty - replacementQty;
               return (
                 <li key={item.productId} className="rounded-lg border bg-card p-2">
                   <div className="flex items-start justify-between gap-2">
@@ -271,9 +273,21 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
                         label={`Price for ${item.name}`}
                         onCommit={(n) => setPrice(item.productId, n)}
                       />
-                      <span className="w-16 shrink-0 text-right text-sm font-medium">{formatMoney(item.qty * item.unitPrice)}</span>
+                      <span className="w-16 shrink-0 text-right text-sm font-medium">{formatMoney(chargedQty * item.unitPrice)}</span>
                     </div>
                   </div>
+                  <div className="mt-2 flex items-center justify-between rounded-md bg-muted/50 px-2 py-1.5">
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium">Free replacement</p>
+                      <p className="text-[11px] text-muted-foreground">No charge · stock will still decrease</p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button type="button" variant="outline" size="icon" className="size-7" aria-label={`Remove one replacement ${item.name}`} disabled={replacementQty === 0} onClick={() => setReplacementQty(item.productId, replacementQty - 1)}><Minus className="size-3" /></Button>
+                      <span className="w-5 text-center text-sm tabular-nums">{replacementQty}</span>
+                      <Button type="button" variant="outline" size="icon" className="size-7" aria-label={`Add one replacement ${item.name}`} disabled={replacementQty >= item.qty} onClick={() => setReplacementQty(item.productId, replacementQty + 1)}><Plus className="size-3" /></Button>
+                    </div>
+                  </div>
+                  {replacementQty > 0 && <p className="mt-1 text-right text-xs font-medium text-amber-600">{replacementQty} replacement · {chargedQty} charged</p>}
                   {changed && <p className="mt-1 text-right text-xs text-warn">List price {formatMoney(item.defaultPrice)}</p>}
                 </li>
               );
