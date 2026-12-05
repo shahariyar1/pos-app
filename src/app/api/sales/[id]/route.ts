@@ -126,7 +126,7 @@ export const PATCH = withApi<Ctx>(async (req, { params }) => {
     }
 
     if (received > 0) notes.push(`Received ${money(received)}`);
-    for (const r of b.returns) notes.push(`Return: ${r.qty} × ${r.name} (${money(r.qty * r.unitPrice)})${r.damaged ? " · damaged" : ""}`);
+    for (const r of b.returns) notes.push(`Return: ${r.qty} × ${r.name} (${money(r.qty * r.unitPrice)})${r.outcome === "damaged" ? " · damaged" : ""}`);
 
     ensureLedger(sale); // memos made before payments were logged keep their old money on their original date
     const paidChange = round2(paid - sale.paid);
@@ -168,9 +168,9 @@ export const PATCH = withApi<Ctx>(async (req, { params }) => {
         costPrice: cost,
         refundAmount: refund,
         refundMode: b.refundMode,
-        restocked: !!r.productId && r.restock && !r.damaged,
-        damaged: r.damaged,
-        profitImpact: round2(refund - (r.productId && r.restock && !r.damaged ? cost * r.qty : 0)),
+        restocked: !!r.productId && r.outcome === "stock",
+        damaged: r.outcome === "damaged",
+        profitImpact: round2(refund - (r.productId && r.outcome === "stock" ? cost * r.qty : 0)),
         reason: "Returned after sale",
         viaMemo: true,
       };
@@ -178,7 +178,7 @@ export const PATCH = withApi<Ctx>(async (req, { params }) => {
     await Return.insertMany(docs);
     await Promise.all(
       b.returns
-        .filter((r) => r.productId && r.restock && !r.damaged)
+        .filter((r) => r.productId && r.outcome === "stock")
         .map((r) => Product.updateOne({ _id: r.productId }, { $inc: { stock: r.qty } })),
     );
   }
