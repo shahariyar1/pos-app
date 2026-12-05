@@ -144,6 +144,10 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
 
   /** Goods not handed over yet: save it as an order. No due, no stock taken until it is confirmed in Orders. */
   async function saveOrder() {
+    if (items.some((i) => (i.replacementQty ?? 0) > 0)) {
+      toast.error("Replacement items can only be saved on a completed sale, not an undelivered order");
+      return;
+    }
     if (!customer.name.trim()) {
       toast.error("Enter the customer's name so you know whose order it is");
       return;
