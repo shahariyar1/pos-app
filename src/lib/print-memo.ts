@@ -12,7 +12,7 @@ export function printSale(sale: Sale) {
   const rows = sale.items
     .map(
       (i) =>
-        `<tr><td>${esc(i.name)}<small>${esc(i.code)}</small></td><td class="r">${i.qty}</td><td class="r">${formatMoney(i.unitPrice)}</td><td class="r">${formatMoney(i.qty * i.unitPrice)}</td></tr>`,
+        `<tr><td>${esc(i.name)}<small>${esc(i.code)}${(i.replacementQty ?? 0) > 0 ? ` · ${i.replacementQty} free replacement` : ""}</small></td><td class="r">${i.qty}</td><td class="r">${formatMoney(i.unitPrice)}</td><td class="r">${formatMoney((i.qty - (i.replacementQty ?? 0)) * i.unitPrice)}</td></tr>`,
     )
     .join("");
 
