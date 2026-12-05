@@ -20,7 +20,7 @@ import type { DsrResponse, Product, ProductsResponse, Sale } from "@/types";
 type Existing = { index: number; name: string; code: string; originalQty: number; qty: number; originalPrice: number; unitPrice: number };
 type Added = { productId: string; name: string; code: string; qty: number; unitPrice: number; stock: number };
 type Outcome = "stock" | "damaged" | "none";
-type Returned = { key: number; productId?: string; name: string; code: string; qty: number; unitPrice: number; outcome: Outcome };
+type Returned = { id: string; productId?: string; name: string; code: string; qty: number; unitPrice: number; outcome: Outcome };
 
 const num = (v: string) => {
   const n = Number(v);
@@ -41,7 +41,6 @@ export function EditSaleDialog({ sale, onClose }: { sale: Sale | null; onClose: 
   const [extraPaid, setExtraPaid] = useState("");
   const [addText, setAddText] = useState("");
   const [retText, setRetText] = useState("");
-  const [nextKey, setNextKey] = useState(1);
   const [saving, setSaving] = useState(false);
   const [dsr, setDsr] = useState(sale?.dsr ?? "");
   const [discountText, setDiscountText] = useState(sale?.discount ? String(sale.discount) : "");
@@ -82,7 +81,7 @@ export function EditSaleDialog({ sale, onClose }: { sale: Sale | null; onClose: 
 
   const setLine = (index: number, patch: Partial<Existing>) => setExisting((p) => p.map((l) => (l.index === index ? { ...l, ...patch } : l)));
   const setAdd = (id: string, patch: Partial<Added>) => setAdded((p) => p.map((l) => (l.productId === id ? { ...l, ...patch } : l)));
-  const setRet = (key: number, patch: Partial<Returned>) => setReturns((p) => p.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+  const setRet = (id: string, patch: Partial<Returned>) => setReturns((p) => p.map((r) => (r.id === id ? { ...r, ...patch } : r)));
 
   function addProduct(p: Product) {
     if (p.stock <= 0) {
@@ -100,9 +99,8 @@ export function EditSaleDialog({ sale, onClose }: { sale: Sale | null; onClose: 
   function addReturn(p?: Product) {
     setReturns((prev) => [
       ...prev,
-      { key: nextKey, productId: p?._id, name: p?.name ?? "", code: p?.code ?? "", qty: 1, unitPrice: p?.salePrice ?? 0, outcome: p ? "stock" : "none" },
+      { id: crypto.randomUUID(), productId: p?._id, name: p?.name ?? "", code: p?.code ?? "", qty: 1, unitPrice: p?.salePrice ?? 0, outcome: p ? "stock" : "none" },
     ]);
-    setNextKey((k) => k + 1);
     setRetText("");
   }
 
@@ -122,7 +120,7 @@ export function EditSaleDialog({ sale, onClose }: { sale: Sale | null; onClose: 
         body: JSON.stringify({
           lines: changedLines.map((l) => ({ index: l.index, qty: l.qty, unitPrice: l.unitPrice })),
           add: added.map((l) => ({ productId: l.productId, qty: l.qty, unitPrice: l.unitPrice })),
-          returns: validReturns.map((r) => ({ productId: r.productId, name: r.name.trim(), code: r.code.trim(), qty: r.qty, unitPrice: r.unitPrice, restock: r.outcome === "stock", damaged: r.outcome === "damaged" })),
+          returns: validReturns.map((r) => ({ productId: r.productId, name: r.name.trim(), code: r.code.trim(), qty: r.qty, unitPrice: r.unitPrice, outcome: r.outcome })),
           refundMode,
           extraPaid: received,
           dsr: dsrChanged ? dsr : undefined,
@@ -298,14 +296,14 @@ export function EditSaleDialog({ sale, onClose }: { sale: Sale | null; onClose: 
             <>
               <ul className="space-y-2">
                 {returns.map((r) => (
-                  <li key={r.key} className="space-y-2 rounded-lg border bg-card p-3">
+                  <li key={r.id} className="space-y-2 rounded-lg border bg-card p-3">
                     <div className="grid gap-2 sm:grid-cols-[1fr_9rem]">
-                      <Input aria-label="Returned item name" placeholder="Item name" value={r.name} onChange={(e) => setRet(r.key, { name: e.target.value })} />
-                      <Input aria-label="Returned item code" placeholder="Code" value={r.code} onChange={(e) => setRet(r.key, { code: e.target.value })} />
+                      <Input aria-label="Returned item name" placeholder="Item name" value={r.name} onChange={(e) => setRet(r.id, { name: e.target.value })} />
+                      <Input aria-label="Returned item code" placeholder="Code" value={r.code} onChange={(e) => setRet(r.id, { code: e.target.value })} />
                     </div>
                     <div className="flex flex-wrap items-center gap-1 rounded-lg border p-1" role="group" aria-label="What happened to this item">
                       {r.productId && (
-                        <Button size="sm" variant={r.outcome === "stock" ? "default" : "ghost"} aria-pressed={r.outcome === "stock"} onClick={() => setRet(r.key, { outcome: "stock" })}>
+                        <Button size="sm" variant={r.outcome === "stock" ? "default" : "ghost"} aria-pressed={r.outcome === "stock"} onClick={() => setRet(r.id, { outcome: "stock" })}>
                           Back in stock
                         </Button>
                       )}
@@ -313,7 +311,7 @@ export function EditSaleDialog({ sale, onClose }: { sale: Sale | null; onClose: 
                         size="sm"
                         variant={r.outcome === "damaged" ? "destructive" : "ghost"}
                         aria-pressed={r.outcome === "damaged"}
-                        onClick={() => setRet(r.key, { outcome: r.outcome === "damaged" ? (r.productId ? "stock" : "none") : "damaged" })}
+                        onClick={() => setRet(r.id, { outcome: r.outcome === "damaged" ? (r.productId ? "stock" : "none") : "damaged" })}
                       >
                         Damage
                       </Button>
@@ -321,11 +319,11 @@ export function EditSaleDialog({ sale, onClose }: { sale: Sale | null; onClose: 
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <Input aria-label={`Quantity returned: ${r.name || "item"}`} inputMode="numeric" className="h-9 w-16 px-1 text-center" value={r.qty === 0 ? "" : r.qty} onChange={(e) => { const value = e.target.value; setRet(r.key, { qty: value === "" ? 0 : Math.max(0, Math.floor(num(value))) }); }} onBlur={() => setRet(r.key, { qty: Math.max(1, r.qty) })} />
-                        <Input aria-label={`Return price: ${r.name || "item"}`} type="number" min="0" step="0.01" inputMode="decimal" className="h-9 w-24 text-right" value={r.unitPrice} onChange={(e) => setRet(r.key, { unitPrice: num(e.target.value) })} />
+                        <Input aria-label={`Quantity returned: ${r.name || "item"}`} inputMode="numeric" className="h-9 w-16 px-1 text-center" value={r.qty === 0 ? "" : r.qty} onChange={(e) => { const value = e.target.value; setRet(r.id, { qty: value === "" ? 0 : Math.max(0, Math.floor(num(value))) }); }} onBlur={() => setRet(r.id, { qty: Math.max(1, r.qty) })} />
+                        <Input aria-label={`Return price: ${r.name || "item"}`} type="number" min="0" step="0.01" inputMode="decimal" className="h-9 w-24 text-right" value={r.unitPrice} onChange={(e) => setRet(r.id, { unitPrice: num(e.target.value) })} />
                         <span className="min-w-24 whitespace-nowrap text-right font-medium">- {formatMoney(r.qty * r.unitPrice)}</span>
                       </div>
-                      <Button variant="ghost" size="icon" className="size-8" aria-label="Remove returned item" onClick={() => setReturns((p) => p.filter((x) => x.key !== r.key))}>
+                      <Button variant="ghost" size="icon" className="size-8" aria-label="Remove returned item" onClick={() => setReturns((p) => p.filter((x) => x.id !== r.id))}>
                         <Trash2 className="size-4 text-destructive" />
                       </Button>
                     </div>
