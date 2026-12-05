@@ -10,11 +10,24 @@ export function printSale(sale: Sale) {
   const shop = SHOP_NAME;
 
   const rows = sale.items
+    .filter((i) => i.qty - (i.replacementQty ?? 0) > 0)
     .map(
       (i) =>
-        `<tr><td>${esc(i.name)}<small>${esc(i.code)}${(i.replacementQty ?? 0) > 0 ? ` · ${i.replacementQty} free replacement` : ""}</small></td><td class="r">${i.qty}</td><td class="r">${formatMoney(i.unitPrice)}</td><td class="r">${formatMoney((i.qty - (i.replacementQty ?? 0)) * i.unitPrice)}</td></tr>`,
+        `<tr><td>${esc(i.name)}<small>${esc(i.code)}</small></td><td class="r">${i.qty - (i.replacementQty ?? 0)}</td><td class="r">${formatMoney(i.unitPrice)}</td><td class="r">${formatMoney((i.qty - (i.replacementQty ?? 0)) * i.unitPrice)}</td></tr>`,
     )
     .join("");
+
+  const replacementRows = sale.items
+    .filter((i) => (i.replacementQty ?? 0) > 0)
+    .map(
+      (i) =>
+        `<tr><td>${esc(i.name)}<small>${esc(i.code)}</small></td><td class="r">${i.replacementQty}</td><td class="r">${formatMoney(0)}</td><td class="r">${formatMoney(0)}</td></tr>`,
+    )
+    .join("");
+
+  const replacementSection = replacementRows
+    ? `<div class="section-title">Replacement Products</div><table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead><tbody>${replacementRows}</tbody></table>`
+    : "";
 
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(sale.invoiceNo)}</title>
 <style>
@@ -31,6 +44,7 @@ export function printSale(sale: Sale) {
   td { padding: 6px 4px; border-bottom: 1px solid #ddd; vertical-align: top; }
   small { display: block; color: #666; font-size: 11px; }
   .r { text-align: right; white-space: nowrap; }
+  .section-title { font-weight: 700; margin-top: 14px; padding-top: 8px; border-top: 1px solid #bbb; }
   .totals { margin-left: auto; width: 280px; margin-top: 12px; }
   .totals div { display: flex; justify-content: space-between; padding: 3px 0; }
   .grand { font-weight: 700; font-size: 15px; border-top: 1px solid #111; margin-top: 4px; padding-top: 6px !important; }
@@ -42,6 +56,7 @@ export function printSale(sale: Sale) {
     <div class="meta"><strong>${esc(sale.invoiceNo)}</strong><br>${esc(formatDateTime(sale.createdAt))}<br>Customer: <strong>${esc(sale.customerName)}</strong>${sale.customerAddress ? `<br>${esc(sale.customerAddress)}` : ""}${sale.dsr ? `<br><span class="muted">Sold by: ${esc(sale.dsr)}</span>` : ""}</div>
   </div>
   <table><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead><tbody>${rows}</tbody></table>
+  ${replacementSection}
   <div class="totals">
     <div><span>Subtotal</span><span>${formatMoney(sale.subtotal)}</span></div>
     ${sale.discount ? `<div><span>Discount</span><span>- ${formatMoney(sale.discount)}</span></div>` : ""}
