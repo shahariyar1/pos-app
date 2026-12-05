@@ -30,9 +30,10 @@ export const POST = withApi(async (req) => {
   for (const i of sale.items) {
     const key = String(i.product);
     const e = sold.get(key) ?? { name: i.name, code: i.code, qty: 0, revenue: 0, cost: 0 };
-    e.qty += i.qty;
-    e.revenue += i.qty * i.unitPrice;
-    e.cost += i.qty * i.costPrice;
+    const chargedQty = i.qty - (i.replacementQty ?? 0);
+    e.qty += chargedQty;
+    e.revenue += chargedQty * i.unitPrice;
+    e.cost += chargedQty * i.costPrice;
     sold.set(key, e);
   }
 

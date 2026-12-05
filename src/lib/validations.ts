@@ -124,6 +124,7 @@ export const checkoutSchema = z.object({
       z.object({
         productId: objectId,
         qty: z.number().int().min(1),
+        replacementQty: z.number().int().min(0).default(0),
         unitPrice: z.number().min(0, "Price cannot be negative"),
       }),
     )

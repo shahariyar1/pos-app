@@ -35,6 +35,7 @@ export type SaleItem = {
   name: string;
   code: string;
   qty: number;
+  replacementQty?: number;
   unitPrice: number;
   defaultPrice: number;
   costPrice?: number;
