@@ -28,7 +28,7 @@ import { EditSaleDialog } from "./edit-sale-dialog";
 
 type Filters = { from: string; to: string; status: string; q: string; dsr: string | null };
 
-const profitOf = (s: Sale) => s.items.reduce((sum, i) => sum + (i.unitPrice - (i.costPrice ?? 0)) * i.qty, 0) - (s.discount ?? 0);
+const profitOf = (s: Sale) => s.items.reduce((sum, i) => sum + (i.unitPrice - (i.costPrice ?? 0)) * (i.qty - (i.replacementQty ?? 0)), 0) - (s.discount ?? 0);
 
 export function SalesTable({ filters }: { filters: Filters }) {
   const [viewing, setViewing] = useState<Sale | null>(null);
