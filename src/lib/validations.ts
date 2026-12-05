@@ -292,8 +292,7 @@ export const editSaleSchema = z.object({
         code: z.string().trim().max(80).default(""),
         qty: z.number().int().min(1),
         unitPrice: z.number().min(0),
-        restock: z.boolean().default(false),
-        damaged: z.boolean().default(false),
+        outcome: z.enum(["stock", "damaged", "none"]),
       }),
     )
     .default([]),
