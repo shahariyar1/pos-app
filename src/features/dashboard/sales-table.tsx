@@ -152,12 +152,12 @@ export function SalesTable({ filters }: { filters: Filters }) {
                         {i.name}
                         <span className="block text-xs text-muted-foreground">{i.code}</span>
                       </TableCell>
-                      <TableCell className="text-right">{i.qty}</TableCell>
+                      <TableCell className="text-right">{i.qty}{(i.replacementQty ?? 0) > 0 && <span className="block text-xs text-amber-600">{i.replacementQty} free replacement</span>}</TableCell>
                       <TableCell className="text-right">
                         {formatMoney(i.unitPrice)}
                         {i.unitPrice !== i.defaultPrice && <span className="block text-xs text-warn">List {formatMoney(i.defaultPrice)}</span>}
                       </TableCell>
-                      <TableCell className="text-right">{formatMoney(i.unitPrice * i.qty)}</TableCell>
+                      <TableCell className="text-right">{formatMoney(i.unitPrice * (i.qty - (i.replacementQty ?? 0)))}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
