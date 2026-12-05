@@ -10,6 +10,7 @@ export type CartItem = {
   name: string;
   code: string;
   qty: number;
+  replacementQty: number; // included in stock quantity but charged at zero
   unitPrice: number; // editable on the memo
   defaultPrice: number;
 };
@@ -43,6 +44,7 @@ type CartState = {
   setQty: (productId: string, qty: number) => Promise<void>;
   removeItem: (productId: string) => Promise<void>;
   setPrice: (productId: string, price: number) => void;
+  setReplacementQty: (productId: string, qty: number) => void;
   setCustomer: (c: CartCustomer) => void;
   setPaid: (n: number | null) => void;
   setNote: (n: string) => void;
@@ -79,7 +81,7 @@ export const useCart = create<CartState>()(
               ? s.items.map((i) => (i.productId === p._id ? { ...i, qty: i.qty + 1 } : i))
               : [
                   ...s.items,
-                  { productId: p._id, name: p.name, code: p.code, qty: 1, unitPrice: p.salePrice, defaultPrice: p.salePrice },
+                  { productId: p._id, name: p.name, code: p.code, qty: 1, replacementQty: 0, unitPrice: p.salePrice, defaultPrice: p.salePrice },
                 ],
           };
         });
@@ -130,6 +132,8 @@ export const useCart = create<CartState>()(
 
       setPrice: (productId, price) =>
         set((s) => ({ items: s.items.map((i) => (i.productId === productId ? { ...i, unitPrice: price } : i)) })),
+      setReplacementQty: (productId, qty) =>
+        set((s) => ({ items: s.items.map((i) => (i.productId === productId ? { ...i, replacementQty: Math.max(0, Math.min(i.qty, Math.floor(qty) || 0)) } : i)) })),
       setCustomer: (customer) => set({ customer }),
       setPaid: (paid) => set({ paid }),
       setNote: (note) => set({ note }),
@@ -153,4 +157,4 @@ export const useCart = create<CartState>()(
 );
 
 export const cartCount = (items: CartItem[]) => items.reduce((n, i) => n + i.qty, 0);
-export const cartSubtotal = (items: CartItem[]) => items.reduce((n, i) => n + i.qty * i.unitPrice, 0);
+export const cartSubtotal = (items: CartItem[]) => items.reduce((n, i) => n + (i.qty - (i.replacementQty ?? 0)) * i.unitPrice, 0);
