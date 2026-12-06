@@ -13,7 +13,7 @@ export function printSale(sale: Sale) {
     .filter((i) => i.qty - (i.replacementQty ?? 0) > 0)
     .map(
       (i) =>
-        `<tr><td>${esc(i.name)}<small>${esc(i.code)}</small></td><td class="r">${i.qty - (i.replacementQty ?? 0)}</td><td class="r">${formatMoney(i.unitPrice)}</td><td class="r">${formatMoney((i.qty - (i.replacementQty ?? 0)) * i.unitPrice)}</td></tr>`,
+        `<tr><td>${esc(i.name)}${i.isReplacement ? "<small>Replacement · price difference</small>" : ""}<small>${esc(i.code)}</small></td><td class="r">${i.qty - (i.replacementQty ?? 0)}</td><td class="r">${formatMoney(i.unitPrice)}</td><td class="r">${formatMoney((i.qty - (i.replacementQty ?? 0)) * i.unitPrice)}</td></tr>`,
     )
     .join("");
 
