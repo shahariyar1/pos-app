@@ -34,8 +34,9 @@ export function CustomerPicker() {
   const isNew = !!term && !customer._id && !!data && !exact && !stillTyping;
 
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor="memo-customer">Customer or store</Label>
+    <div className="grid grid-cols-2 gap-2">
+      <div className="min-w-0 space-y-1">
+      <Label htmlFor="memo-customer" className="text-xs">Customer or store</Label>
       <EntitySearch<Customer>
         id="memo-customer"
         placeholder="Type a name"
@@ -54,14 +55,15 @@ export function CustomerPicker() {
       />
       {isNew && <p className="text-xs text-muted-foreground">New customer. They will be saved with this memo.</p>}
       {customer._id && customer.dueBalance !== 0 && (
-        <p className="rounded-md bg-warn-soft px-2.5 py-1.5 text-sm text-warn">
+        <p className="rounded-md bg-warn-soft px-2 py-1 text-xs text-warn">
           {customer.dueBalance > 0
             ? `Previous due ${formatMoney(customer.dueBalance)} is added to the total`
             : `Store credit ${formatMoney(-customer.dueBalance)} is applied to the total`}
         </p>
       )}
-      <div className="space-y-1.5 pt-2">
-        <Label htmlFor="memo-address">Address (optional)</Label>
+      </div>
+      <div className="min-w-0 space-y-1">
+        <Label htmlFor="memo-address" className="text-xs">Address (optional)</Label>
         <Input
           id="memo-address"
           autoComplete="off"
@@ -69,6 +71,7 @@ export function CustomerPicker() {
           value={customer.address ?? ""}
           onChange={(e) => setCustomer({ ...customer, address: e.target.value })}
         />
+      </div>
       </div>
     </div>
   );
