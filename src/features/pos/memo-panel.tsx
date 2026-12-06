@@ -94,7 +94,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
   const setDsr = useCart((s) => s.setDsr);
   const [dsrOpen, setDsrOpen] = useState(false);
   const { data: dsrList } = useSWR<DsrResponse>("/api/dsr", fetcher);
-  const { changeQty, setQty, removeItem, setPrice, setReplacementQty, setReplacementMode, setPaid, discard, reset } = useCart.getState();
+  const { changeQty, setQty, removeItem, setPrice, setReplacementQty, setReplacementAdjustment, setReplacementMode, setPaid, discard, reset } = useCart.getState();
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
 
@@ -123,7 +123,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
           customerName: customer.name.trim(),
           customerAddress: customer.address?.trim() ?? "",
           dsr,
-          items: items.map((i) => ({ productId: i.productId, qty: i.qty, replacementQty: i.replacementQty ?? 0, isReplacement: i.isReplacement ?? false, unitPrice: i.unitPrice })),
+          items: items.map((i) => ({ productId: i.productId, qty: i.qty, replacementQty: i.replacementQty ?? 0, replacementAdjustment: i.replacementAdjustment ?? 0, isReplacement: i.isReplacement ?? false, unitPrice: i.unitPrice })),
           paid: type === "instant" ? payable : received,
           discount,
           type,
@@ -243,6 +243,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
             {items.map((item) => {
               const changed = item.unitPrice !== item.defaultPrice;
               const replacementQty = item.replacementQty ?? 0;
+              const replacementAdjustment = item.replacementAdjustment ?? 0;
               const chargedQty = item.qty - replacementQty;
               return (
                 <li key={item.productId} className="rounded-lg border bg-card p-2">
@@ -292,6 +293,10 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
                         <Button type="button" variant="outline" size="icon" className="size-7" aria-label={`Remove one replacement ${item.name}`} disabled={replacementQty === 0} onClick={() => setReplacementQty(item.productId, replacementQty - 1)}><Minus className="size-3" /></Button>
                         <span className="w-5 text-center text-sm tabular-nums">{replacementQty}</span>
                         <Button type="button" variant="outline" size="icon" className="size-7" aria-label={`Add one replacement ${item.name}`} disabled={replacementQty >= item.qty} onClick={() => setReplacementQty(item.productId, replacementQty + 1)}><Plus className="size-3" /></Button>
+                        <div className="flex items-center gap-1">
+                          <Label htmlFor={`replacement-adjustment-${item.productId}`} className="whitespace-nowrap text-[11px] text-muted-foreground">Extra +/-</Label>
+                          <Input id={`replacement-adjustment-${item.productId}`} type="number" step="0.01" inputMode="decimal" placeholder="0" aria-label={`Optional replacement cash adjustment for ${item.name}`} className="h-7 w-20 px-1 text-right text-xs" value={replacementAdjustment === 0 ? "" : String(replacementAdjustment)} onChange={(e) => setReplacementAdjustment(item.productId, e.target.value === "" ? 0 : Number(e.target.value))} />
+                        </div>
                         <Button type="button" size="sm" variant="outline" onClick={() => setReplacementMode(item.productId, true)}>Price difference</Button>
                       </div>
                     )}
