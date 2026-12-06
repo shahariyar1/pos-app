@@ -57,7 +57,7 @@ export const PATCH = withApi<Ctx>(async (req, { params }) => {
 
   /* 1. existing lines: reduce / remove / reprice */
   const edits = new Map(b.lines.map((l) => [l.index, l]));
-  const kept: { product: unknown; name: string; code: string; qty: number; unitPrice: number; defaultPrice: number; costPrice: number; isReplacement?: boolean }[] = [];
+  const kept: { product: unknown; name: string; code: string; qty: number; unitPrice: number; defaultPrice: number; costPrice: number; replacementQty: number; replacementAdjustment: number; isReplacement?: boolean }[] = [];
   const stockBack: { id: string; qty: number }[] = [];
   sale.items.forEach((it, index) => {
     const e = edits.get(index);
@@ -72,7 +72,7 @@ export const PATCH = withApi<Ctx>(async (req, { params }) => {
     }
     if (qty > 0 && price !== it.unitPrice) notes.push(`${it.name}: price ${money(it.unitPrice)} → ${money(price)}`);
     if (qty > 0) {
-      kept.push({ product: it.product, name: it.name, code: it.code, qty, unitPrice: price, defaultPrice: it.defaultPrice, costPrice: it.costPrice, isReplacement: it.isReplacement ?? false });
+      kept.push({ product: it.product, name: it.name, code: it.code, qty, unitPrice: price, defaultPrice: it.defaultPrice, costPrice: it.costPrice, replacementQty: Math.min(it.replacementQty ?? 0, qty), replacementAdjustment: it.isReplacement ? 0 : (it.replacementAdjustment ?? 0), isReplacement: it.isReplacement ?? false });
     }
   });
 
@@ -81,7 +81,7 @@ export const PATCH = withApi<Ctx>(async (req, { params }) => {
   }
 
   /* 2. totals (no database writes yet) */
-  const subtotal = round2(kept.reduce((s, l) => s + l.qty * l.unitPrice, 0) + b.add.reduce((s, l) => s + l.qty * l.unitPrice, 0));
+  const subtotal = round2(kept.reduce((s, l) => s + (l.qty - l.replacementQty) * l.unitPrice + l.replacementAdjustment, 0) + b.add.reduce((s, l) => s + l.qty * l.unitPrice, 0));
   const newReturns = round2(b.returns.reduce((s, r) => s + r.qty * r.unitPrice, 0));
   const returnTotal = round2(oldReturnTotal + newReturns);
   const discount = Math.min(round2(b.discount ?? oldDiscount), subtotal); // never more than the goods
@@ -121,7 +121,7 @@ export const PATCH = withApi<Ctx>(async (req, { params }) => {
       );
       if (!p) throw new HttpError(409, "Not enough stock for one of the products you added");
       reserved.push({ id: item.productId, qty: item.qty });
-      added.push({ product: p._id, name: p.name, code: p.code, qty: item.qty, unitPrice: round2(item.unitPrice), defaultPrice: p.salePrice, costPrice: p.costPrice });
+      added.push({ product: p._id, name: p.name, code: p.code, qty: item.qty, unitPrice: round2(item.unitPrice), defaultPrice: p.salePrice, costPrice: p.costPrice, replacementQty: 0, replacementAdjustment: 0, isReplacement: false });
       notes.push(`Added ${item.qty} × ${p.name}`);
     }
 
