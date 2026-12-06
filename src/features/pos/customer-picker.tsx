@@ -71,8 +71,6 @@ export function CustomerPicker() {
           value={customer.address ?? ""}
           onChange={(e) => setCustomer({ ...customer, address: e.target.value })}
         />
-      </div>
-      </div>
     </div>
   );
 }
