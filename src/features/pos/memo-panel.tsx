@@ -71,11 +71,11 @@ function ReplacementAdjustmentInput({ value, label, onCommit }: { value: number;
       onChange={(e) => {
         const next = e.target.value;
         setText(next);
-        if (/^-?\\d+(?:\\.\\d+)?$/.test(next)) onCommit(Number(next));
+        if (/^-?\d+(?:\.\d+)?$/.test(next)) onCommit(Number(next));
       }}
       onBlur={() => {
         if (text.trim() === "") onCommit(0);
-        else if (/^-?\\d+(?:\\.\\d+)?$/.test(text)) onCommit(Number(text));
+        else if (/^-?\d+(?:\.\d+)?$/.test(text)) onCommit(Number(text));
         else setText(value === 0 ? "" : String(value));
         setFocused(false);
       }}
