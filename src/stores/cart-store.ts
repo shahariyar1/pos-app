@@ -140,7 +140,7 @@ export const useCart = create<CartState>()(
         set((s) => ({ items: s.items.map((i) => (i.productId === productId ? { ...i, replacementQty: Math.max(0, Math.min(i.qty, Math.floor(qty) || 0)) } : i)) })),
       setReplacementAdjustment: (productId, amount) => set((s) => ({ items: s.items.map((i) => i.productId === productId ? { ...i, replacementAdjustment: Number.isFinite(amount) ? amount : 0 } : i) })),
       setReplacementMode: (productId, enabled) =>
-        set((s) => ({ items: s.items.map((i) => (i.productId === productId ? { ...i, isReplacement: enabled, replacementQty: enabled ? 0 : i.replacementQty, unitPrice: enabled ? 0 : (i.isReplacement ? i.defaultPrice : i.unitPrice) } : i)) })),
+        set((s) => ({ items: s.items.map((i) => (i.productId === productId ? { ...i, isReplacement: enabled, replacementQty: enabled ? 0 : i.replacementQty, replacementAdjustment: enabled ? 0 : (i.replacementAdjustment ?? 0), unitPrice: enabled ? 0 : (i.isReplacement ? i.defaultPrice : i.unitPrice) } : i)) })),
       setCustomer: (customer) => set({ customer }),
       setPaid: (paid) => set({ paid }),
       setNote: (note) => set({ note }),
