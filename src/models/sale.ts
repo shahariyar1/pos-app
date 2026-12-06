@@ -7,6 +7,7 @@ const SaleItemSchema = new Schema(
     code: { type: String, required: true },
     qty: { type: Number, required: true, min: 1 },
     replacementQty: { type: Number, default: 0, min: 0 },
+    isReplacement: { type: Boolean, default: false },
     unitPrice: { type: Number, required: true, min: 0 }, // price actually charged (edited on the memo)
     defaultPrice: { type: Number, required: true, min: 0 }, // list price at the time of sale
     costPrice: { type: Number, required: true, min: 0 }, // snapshot, so later cost changes don't rewrite history
