@@ -274,7 +274,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
                     <div className="flex items-center gap-2">
                       <PriceInput
                         value={item.unitPrice}
-                        label={`Price for ${item.name}`}
+                        label={item.isReplacement ? `Extra replacement charge for ${item.name}` : `Price for ${item.name}`}
                         onCommit={(n) => setPrice(item.productId, n)}
                       />
                       <span className="w-16 shrink-0 text-right text-sm font-medium">{formatMoney(chargedQty * item.unitPrice)}</span>
@@ -298,7 +298,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
                   </div>
                   {item.isReplacement && <p className="mt-1 text-right text-xs font-medium text-amber-600">Replacement charge: {formatMoney(item.unitPrice * item.qty)}</p>}
                   {!item.isReplacement && replacementQty > 0 && <p className="mt-1 text-right text-xs font-medium text-amber-600">{replacementQty} free replacement · {chargedQty} charged</p>}
-                  {changed && <p className="mt-1 text-right text-xs text-warn">List price {formatMoney(item.defaultPrice)}</p>}
+                  {changed && !item.isReplacement && <p className="mt-1 text-right text-xs text-warn">List price {formatMoney(item.defaultPrice)}</p>}{item.isReplacement && <p className="mt-1 text-right text-xs text-muted-foreground">Normal price {formatMoney(item.defaultPrice)}</p>}
                 </li>
               );
             })}
