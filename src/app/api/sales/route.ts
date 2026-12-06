@@ -55,6 +55,7 @@ export const POST = withApi(async (req) => {
       code: p.code,
       qty: i.qty,
       replacementQty: Math.min(i.replacementQty ?? 0, i.qty),
+      isReplacement: i.isReplacement ?? false,
       unitPrice: round2(i.unitPrice),
       defaultPrice: p.salePrice,
       costPrice: p.costPrice,
