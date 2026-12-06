@@ -150,6 +150,7 @@ export function SalesTable({ filters }: { filters: Filters }) {
                     <TableRow key={`${i.product}-${idx}`}>
                       <TableCell>
                         {i.name}
+                        {i.isReplacement && <span className="block text-xs text-amber-600">Replacement · price difference</span>}
                         <span className="block text-xs text-muted-foreground">{i.code}</span>
                       </TableCell>
                       <TableCell className="text-right">{i.qty}{(i.replacementQty ?? 0) > 0 && <span className="block text-xs text-amber-600">{i.replacementQty} free replacement</span>}</TableCell>
