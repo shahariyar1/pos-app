@@ -39,9 +39,25 @@ export const GET = withApi(async (req) => {
                     ],
                   },
                   {
-                    $multiply: [
-                      { $subtract: ["$items.unitPrice", "$items.costPrice"] },
-                      { $subtract: ["$items.qty", { $ifNull: ["$items.replacementQty", 0] }] },
+                    $add: [
+                      {
+                        $multiply: [
+                          { $subtract: ["$items.unitPrice", "$items.costPrice"] },
+                          { $subtract: ["$items.qty", { $ifNull: ["$items.replacementQty", 0] }] },
+                        ],
+                      },
+                      {
+                        $cond: [
+                          { $gt: ["$items.defaultPrice", 0] },
+                          {
+                            $multiply: [
+                              { $ifNull: ["$items.replacementAdjustment", 0] },
+                              { $divide: [{ $subtract: ["$items.defaultPrice", "$items.costPrice"] }, "$items.defaultPrice"] },
+                            ],
+                          },
+                          0,
+                        ],
+                      },
                     ],
                   },
                 ],

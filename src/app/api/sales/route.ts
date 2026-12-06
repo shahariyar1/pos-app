@@ -55,13 +55,14 @@ export const POST = withApi(async (req) => {
       code: p.code,
       qty: i.qty,
       replacementQty: Math.min(i.replacementQty ?? 0, i.qty),
+      replacementAdjustment: i.isReplacement ? 0 : round2(i.replacementAdjustment ?? 0),
       isReplacement: i.isReplacement ?? false,
       unitPrice: round2(i.unitPrice),
       defaultPrice: p.salePrice,
       costPrice: p.costPrice,
     };
   });
-  const subtotal = round2(items.reduce((s, i) => s + (i.qty - i.replacementQty) * i.unitPrice, 0));
+  const subtotal = round2(items.reduce((s, i) => s + (i.qty - i.replacementQty) * i.unitPrice + (i.isReplacement ? 0 : i.replacementAdjustment), 0));
 
   // Resolve the customer; create on the fly when a new name is typed.
   let customer = body.customerId ? await Customer.findById(body.customerId).lean() : null;

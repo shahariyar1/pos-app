@@ -28,7 +28,7 @@ import { EditSaleDialog } from "./edit-sale-dialog";
 
 type Filters = { from: string; to: string; status: string; q: string; dsr: string | null };
 
-const profitOf = (s: Sale) => s.items.reduce((sum, i) => sum + (i.isReplacement ? (i.defaultPrice > 0 ? i.unitPrice * i.qty * (i.defaultPrice - (i.costPrice ?? 0)) / i.defaultPrice : 0) : (i.unitPrice - (i.costPrice ?? 0)) * (i.qty - (i.replacementQty ?? 0))), 0) - (s.discount ?? 0);
+const profitOf = (s: Sale) => s.items.reduce((sum, i) => sum + (i.isReplacement ? (i.defaultPrice > 0 ? i.unitPrice * i.qty * (i.defaultPrice - (i.costPrice ?? 0)) / i.defaultPrice : 0) : (i.unitPrice - (i.costPrice ?? 0)) * (i.qty - (i.replacementQty ?? 0)) + (i.defaultPrice > 0 ? (i.replacementAdjustment ?? 0) * (i.defaultPrice - (i.costPrice ?? 0)) / i.defaultPrice : 0)), 0) - (s.discount ?? 0);
 
 export function SalesTable({ filters }: { filters: Filters }) {
   const [viewing, setViewing] = useState<Sale | null>(null);
@@ -151,6 +151,7 @@ export function SalesTable({ filters }: { filters: Filters }) {
                       <TableCell>
                         {i.name}
                         {i.isReplacement && <span className="block text-xs text-amber-600">Replacement · price difference</span>}
+                        {(i.replacementAdjustment ?? 0) !== 0 && <span className="block text-xs text-amber-600">Extra adjustment {formatMoney(i.replacementAdjustment ?? 0)}</span>}
                         <span className="block text-xs text-muted-foreground">{i.code}</span>
                       </TableCell>
                       <TableCell className="text-right">{i.qty}{(i.replacementQty ?? 0) > 0 && <span className="block text-xs text-amber-600">{i.replacementQty} free replacement</span>}</TableCell>
@@ -158,7 +159,7 @@ export function SalesTable({ filters }: { filters: Filters }) {
                         {formatMoney(i.unitPrice)}
                         {i.unitPrice !== i.defaultPrice && <span className="block text-xs text-warn">List {formatMoney(i.defaultPrice)}</span>}
                       </TableCell>
-                      <TableCell className="text-right">{formatMoney(i.unitPrice * (i.qty - (i.replacementQty ?? 0)))}</TableCell>
+                      <TableCell className="text-right">{formatMoney(i.unitPrice * (i.qty - (i.replacementQty ?? 0)) + (i.replacementAdjustment ?? 0))}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
