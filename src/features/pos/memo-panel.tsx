@@ -94,7 +94,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
   const setDsr = useCart((s) => s.setDsr);
   const [dsrOpen, setDsrOpen] = useState(false);
   const { data: dsrList } = useSWR<DsrResponse>("/api/dsr", fetcher);
-  const { changeQty, setQty, removeItem, setPrice, setReplacementQty, setPaid, discard, reset } = useCart.getState();
+  const { changeQty, setQty, removeItem, setPrice, setReplacementQty, setReplacementMode, setPaid, discard, reset } = useCart.getState();
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
 
@@ -123,7 +123,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
           customerName: customer.name.trim(),
           customerAddress: customer.address?.trim() ?? "",
           dsr,
-          items: items.map((i) => ({ productId: i.productId, qty: i.qty, replacementQty: i.replacementQty ?? 0, unitPrice: i.unitPrice })),
+          items: items.map((i) => ({ productId: i.productId, qty: i.qty, replacementQty: i.replacementQty ?? 0, isReplacement: i.isReplacement ?? false, unitPrice: i.unitPrice })),
           paid: type === "instant" ? payable : received,
           discount,
           type,
@@ -144,7 +144,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
 
   /** Goods not handed over yet: save it as an order. No due, no stock taken until it is confirmed in Orders. */
   async function saveOrder() {
-    if (items.some((i) => (i.replacementQty ?? 0) > 0)) {
+    if (items.some((i) => (i.replacementQty ?? 0) > 0 || i.isReplacement)) {
       toast.error("Replacement items can only be saved on a completed sale, not an undelivered order");
       return;
     }
@@ -282,16 +282,22 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
                   </div>
                   <div className="mt-2 flex items-center justify-between rounded-md bg-muted/50 px-2 py-1.5">
                     <div className="min-w-0">
-                      <p className="text-xs font-medium">Free replacement</p>
-                      <p className="text-[11px] text-muted-foreground">No charge · stock will still decrease</p>
+                      <p className="text-xs font-medium">{item.isReplacement ? "Replacement · price difference" : "Free replacement"}</p>
+                      <p className="text-[11px] text-muted-foreground">{item.isReplacement ? "Enter only the extra amount charged; profit uses this product's margin" : "No charge · stock will still decrease"}</p>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Button type="button" variant="outline" size="icon" className="size-7" aria-label={`Remove one replacement ${item.name}`} disabled={replacementQty === 0} onClick={() => setReplacementQty(item.productId, replacementQty - 1)}><Minus className="size-3" /></Button>
-                      <span className="w-5 text-center text-sm tabular-nums">{replacementQty}</span>
-                      <Button type="button" variant="outline" size="icon" className="size-7" aria-label={`Add one replacement ${item.name}`} disabled={replacementQty >= item.qty} onClick={() => setReplacementQty(item.productId, replacementQty + 1)}><Plus className="size-3" /></Button>
-                    </div>
+                    {item.isReplacement ? (
+                      <Button type="button" size="sm" variant="secondary" onClick={() => setReplacementMode(item.productId, false)}>Turn off</Button>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <Button type="button" variant="outline" size="icon" className="size-7" aria-label={`Remove one replacement ${item.name}`} disabled={replacementQty === 0} onClick={() => setReplacementQty(item.productId, replacementQty - 1)}><Minus className="size-3" /></Button>
+                        <span className="w-5 text-center text-sm tabular-nums">{replacementQty}</span>
+                        <Button type="button" variant="outline" size="icon" className="size-7" aria-label={`Add one replacement ${item.name}`} disabled={replacementQty >= item.qty} onClick={() => setReplacementQty(item.productId, replacementQty + 1)}><Plus className="size-3" /></Button>
+                        <Button type="button" size="sm" variant="outline" onClick={() => setReplacementMode(item.productId, true)}>Price difference</Button>
+                      </div>
+                    )}
                   </div>
-                  {replacementQty > 0 && <p className="mt-1 text-right text-xs font-medium text-amber-600">{replacementQty} replacement · {chargedQty} charged</p>}
+                  {item.isReplacement && <p className="mt-1 text-right text-xs font-medium text-amber-600">Replacement charge: {formatMoney(item.unitPrice * item.qty)}</p>}
+                  {!item.isReplacement && replacementQty > 0 && <p className="mt-1 text-right text-xs font-medium text-amber-600">{replacementQty} free replacement · {chargedQty} charged</p>}
                   {changed && <p className="mt-1 text-right text-xs text-warn">List price {formatMoney(item.defaultPrice)}</p>}
                 </li>
               );
