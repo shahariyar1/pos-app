@@ -36,6 +36,8 @@ export type SaleItem = {
   code: string;
   qty: number;
   replacementQty?: number;
+  /** When true, unitPrice is the extra amount charged for a replacement, not the full list price. */
+  isReplacement?: boolean;
   unitPrice: number;
   defaultPrice: number;
   costPrice?: number;
