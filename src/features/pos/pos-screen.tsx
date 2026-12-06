@@ -217,7 +217,7 @@ export function PosScreen({ initialQuery, initialGroup }: { initialQuery: string
 
       {/* Desktop: memo stays visible beside the products */}
       <aside aria-label="Memo" className="hidden lg:block">
-        <div className="sticky top-20 h-[calc(100dvh-6.5rem)] overflow-hidden rounded-xl border bg-card">
+        <div className="sticky top-20 h-[calc(100dvh-5rem)] overflow-hidden rounded-xl border bg-card">
           {mounted ? <MemoPanel /> : <Skeleton className="h-full" />}
         </div>
       </aside>

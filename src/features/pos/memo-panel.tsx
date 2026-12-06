@@ -235,14 +235,14 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-2">
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 py-2">
         <CustomerPicker />
 
-        <div className="space-y-1.5">
-          <Label htmlFor="memo-dsr">Sold by (DSR)</Label>
-          <div className="flex gap-2">
+        <div className="flex items-center gap-2">
+          <Label htmlFor="memo-dsr" className="w-[5.25rem] shrink-0 text-xs">Sold by</Label>
+          <div className="flex min-w-0 flex-1 gap-2">
             <Select value={dsr || "none"} onValueChange={(v) => setDsr(v === "none" ? "" : v)}>
-              <SelectTrigger id="memo-dsr" className="w-full">
+              <SelectTrigger id="memo-dsr" className="h-9 w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -255,7 +255,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
                 {dsr && !dsrList?.data.some((d) => d.name === dsr) && <SelectItem value={dsr}>{dsr}</SelectItem>}
               </SelectContent>
             </Select>
-            <Button variant="outline" size="icon" aria-label="Add or remove DSR" onClick={() => setDsrOpen(true)}>
+            <Button variant="outline" size="icon" className="size-9 shrink-0" aria-label="Add or remove DSR" onClick={() => setDsrOpen(true)}>
               <UserPlus className="size-4" />
             </Button>
           </div>
@@ -267,18 +267,18 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
             Tap + on a product to add it to this memo.
           </p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="space-y-1.5">
             {items.map((item) => {
               const changed = item.unitPrice !== item.defaultPrice;
               const replacementQty = item.replacementQty ?? 0;
               const replacementAdjustment = item.replacementAdjustment ?? 0;
               const chargedQty = item.qty - replacementQty;
               return (
-                <li key={item.productId} className="rounded-lg border bg-card p-2">
+                <li key={item.productId} className="rounded-lg border bg-card p-1.5">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
+                    <div className="flex min-w-0 items-center gap-2">
                       <p className="truncate text-sm font-medium">{item.name}</p>
-                      <p className="truncate text-xs text-muted-foreground">{item.code}</p>
+                      <span className="shrink-0 text-[11px] text-muted-foreground">{item.code}</span>
                     </div>
                     <Button
                       variant="ghost"
@@ -290,7 +290,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
                       <X className="size-4" />
                     </Button>
                   </div>
-                  <div className="mt-1.5 flex items-center justify-between gap-1.5">
+                  <div className="mt-1 flex items-center justify-between gap-1.5">
                     <div className="flex items-center gap-1">
                       <Button variant="outline" size="icon" className="size-8" aria-label="Decrease quantity" onClick={() => changeQty(item.productId, -1)}>
                         <Minus className="size-4" />
@@ -339,7 +339,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
         )}
       </div>
 
-      <div className="space-y-2 border-t bg-card px-3 py-2">
+      <div className="space-y-1.5 border-t bg-card px-3 py-2">
         <dl className="space-y-1 text-sm">
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Subtotal</dt>
@@ -370,6 +370,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
             <Label htmlFor="memo-paid">Received now</Label>
             <Input
               id="memo-paid"
+              className="h-9"
               inputMode="decimal"
               placeholder="0"
               value={paid ?? ""}
@@ -379,7 +380,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
               }}
             />
           </div>
-          <Button variant="outline" onClick={() => setPaid(payable)} disabled={payable <= 0}>
+          <Button variant="outline" className="h-9" onClick={() => setPaid(payable)} disabled={payable <= 0}>
             Full amount
           </Button>
         </div>
@@ -389,13 +390,13 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
         </p>
 
         <div className="grid grid-cols-2 gap-2">
-          <Button size="lg" className="h-12" disabled={!items.length || submitting} onClick={() => submit("instant")}>
+          <Button size="lg" className="h-10" disabled={!items.length || submitting} onClick={() => submit("instant")}>
             Instant sell
           </Button>
-          <Button size="lg" variant="outline" className="h-12" disabled={!items.length || submitting} onClick={() => submit("due")}>
+          <Button size="lg" variant="outline" className="h-10" disabled={!items.length || submitting} onClick={() => submit("due")}>
             Sold, pay later
           </Button>
-          <Button size="lg" variant="secondary" className="col-span-2 h-12" disabled={!items.length || submitting} onClick={saveOrder}>
+          <Button size="lg" variant="secondary" className="col-span-2 h-10" disabled={!items.length || submitting} onClick={saveOrder}>
             Save as order (not delivered yet)
           </Button>
         </div>
