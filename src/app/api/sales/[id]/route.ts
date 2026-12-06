@@ -57,7 +57,7 @@ export const PATCH = withApi<Ctx>(async (req, { params }) => {
 
   /* 1. existing lines: reduce / remove / reprice */
   const edits = new Map(b.lines.map((l) => [l.index, l]));
-  const kept: { product: unknown; name: string; code: string; qty: number; unitPrice: number; defaultPrice: number; costPrice: number }[] = [];
+  const kept: { product: unknown; name: string; code: string; qty: number; unitPrice: number; defaultPrice: number; costPrice: number; isReplacement?: boolean }[] = [];
   const stockBack: { id: string; qty: number }[] = [];
   sale.items.forEach((it, index) => {
     const e = edits.get(index);
@@ -72,7 +72,7 @@ export const PATCH = withApi<Ctx>(async (req, { params }) => {
     }
     if (qty > 0 && price !== it.unitPrice) notes.push(`${it.name}: price ${money(it.unitPrice)} → ${money(price)}`);
     if (qty > 0) {
-      kept.push({ product: it.product, name: it.name, code: it.code, qty, unitPrice: price, defaultPrice: it.defaultPrice, costPrice: it.costPrice });
+      kept.push({ product: it.product, name: it.name, code: it.code, qty, unitPrice: price, defaultPrice: it.defaultPrice, costPrice: it.costPrice, isReplacement: it.isReplacement ?? false });
     }
   });
 
