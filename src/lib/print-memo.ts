@@ -10,7 +10,7 @@ export function printSale(sale: Sale) {
   const shop = SHOP_NAME;
 
   const rows = sale.items
-    .filter((i) => i.qty - (i.replacementQty ?? 0) > 0)
+    .filter((i) => i.qty - (i.replacementQty ?? 0) > 0 || (i.replacementAdjustment ?? 0) !== 0)
     .map(
       (i) =>
         `<tr><td>${esc(i.name)}${i.isReplacement ? "<small>Replacement · price difference</small>" : ""}<small>${esc(i.code)}</small>${(i.replacementAdjustment ?? 0) !== 0 ? `<small>Extra adjustment ${formatMoney(i.replacementAdjustment ?? 0)}</small>` : ""}</td><td class="r">${i.qty - (i.replacementQty ?? 0)}</td><td class="r">${formatMoney(i.unitPrice)}</td><td class="r">${formatMoney((i.qty - (i.replacementQty ?? 0)) * i.unitPrice + (i.replacementAdjustment ?? 0))}</td></tr>`,
