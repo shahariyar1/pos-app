@@ -309,24 +309,24 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
                       <span className="w-16 shrink-0 text-right text-sm font-medium">{formatMoney(chargedQty * item.unitPrice)}</span>
                     </div>
                   </div>
-                  <div className="mt-2 flex items-center justify-between rounded-md bg-muted/50 px-2 py-1.5">
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium">{item.isReplacement ? "Replacement · price difference" : "Free replacement"}</p>
-                      <p className="text-[11px] text-muted-foreground">{item.isReplacement ? "Enter only the extra amount charged; profit uses this product's margin" : "No charge · stock will still decrease"}</p>
-                    </div>
+                  <div className="mt-1 flex min-w-0 items-center justify-between gap-2 rounded border bg-muted/30 px-1.5 py-1">
                     {item.isReplacement ? (
-                      <Button type="button" size="sm" variant="secondary" onClick={() => setReplacementMode(item.productId, false)}>Turn off</Button>
+                      <>
+                        <span className="text-[11px] font-medium">Replacement · price difference</span>
+                        <Button type="button" size="sm" variant="secondary" className="h-6 px-2 text-xs" onClick={() => setReplacementMode(item.productId, false)}>Turn off</Button>
+                      </>
                     ) : (
-                      <div className="flex items-center gap-2">
-                        <Button type="button" variant="outline" size="icon" className="size-7" aria-label={`Remove one replacement ${item.name}`} disabled={replacementQty === 0} onClick={() => setReplacementQty(item.productId, replacementQty - 1)}><Minus className="size-3" /></Button>
-                        <span className="w-5 text-center text-sm tabular-nums">{replacementQty}</span>
-                        <Button type="button" variant="outline" size="icon" className="size-7" aria-label={`Add one replacement ${item.name}`} disabled={replacementQty >= item.qty} onClick={() => setReplacementQty(item.productId, replacementQty + 1)}><Plus className="size-3" /></Button>
-                        <div className="flex items-center gap-1">
-                          <Label htmlFor={`replacement-adjustment-${item.productId}`} className="whitespace-nowrap text-[11px] text-muted-foreground">Extra +/-</Label>
+                      <>
+                        <span className="shrink-0 text-[11px] font-medium text-muted-foreground">Free replacement · No charge</span>
+                        <div className="flex min-w-0 items-center gap-1">
+                          <Button type="button" variant="outline" size="icon" className="size-6 shrink-0" aria-label={`Remove one replacement ${item.name}`} disabled={replacementQty === 0} onClick={() => setReplacementQty(item.productId, replacementQty - 1)}><Minus className="size-3" /></Button>
+                          <span className="w-4 text-center text-xs tabular-nums">{replacementQty}</span>
+                          <Button type="button" variant="outline" size="icon" className="size-6 shrink-0" aria-label={`Add one replacement ${item.name}`} disabled={replacementQty >= item.qty} onClick={() => setReplacementQty(item.productId, replacementQty + 1)}><Plus className="size-3" /></Button>
+                          <Label htmlFor={`replacement-adjustment-${item.productId}`} className="ml-1 whitespace-nowrap text-[10px] text-muted-foreground">+/-</Label>
                           <ReplacementAdjustmentInput id={`replacement-adjustment-${item.productId}`} value={replacementAdjustment} label={`Optional replacement cash adjustment for ${item.name}`} onCommit={(n) => setReplacementAdjustment(item.productId, n)} />
+                          <Button type="button" size="sm" variant="outline" className="h-6 shrink-0 px-1.5 text-[10px]" onClick={() => setReplacementMode(item.productId, true)}>Price diff.</Button>
                         </div>
-                        <Button type="button" size="sm" variant="outline" onClick={() => setReplacementMode(item.productId, true)}>Price difference</Button>
-                      </div>
+                      </>
                     )}
                   </div>
                   {item.isReplacement && <p className="mt-1 text-right text-xs font-medium text-amber-600">Replacement charge: {formatMoney(item.unitPrice * item.qty)}</p>}
