@@ -36,6 +36,8 @@ export type SaleItem = {
   code: string;
   qty: number;
   replacementQty?: number;
+  /** Optional signed cash adjustment for a replacement, calculated at this item's margin percentage. */
+  replacementAdjustment?: number;
   /** When true, unitPrice is the extra amount charged for a replacement, not the full list price. */
   isReplacement?: boolean;
   unitPrice: number;
