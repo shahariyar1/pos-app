@@ -276,9 +276,9 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
               return (
                 <li key={item.productId} className="rounded-lg border bg-card p-1.5">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
+                    <div className="flex min-w-0 items-center gap-2">
                       <p className="truncate text-sm font-medium">{item.name}</p>
-                      <p className="truncate text-xs text-muted-foreground">{item.code}</p>
+                      <span className="shrink-0 text-[11px] text-muted-foreground">{item.code}</span>
                     </div>
                     <Button
                       variant="ghost"
