@@ -56,11 +56,12 @@ function PriceInput({ value, label, onCommit }: { value: number; label: string; 
 }
 
 /** Quantity box: tap and type any number (20, 30...). Saves when you leave the box or press Enter. */
-function ReplacementAdjustmentInput({ value, label, onCommit }: { value: number; label: string; onCommit: (n: number) => void }) {
+function ReplacementAdjustmentInput({ id, value, label, onCommit }: { id: string; value: number; label: string; onCommit: (n: number) => void }) {
   const [text, setText] = useState(value === 0 ? "" : String(value));
   const [focused, setFocused] = useState(false);
   return (
     <Input
+      id={id}
       type="text"
       inputMode="decimal"
       aria-label={label}
@@ -322,7 +323,7 @@ export function MemoPanel({ onDone }: { onDone?: () => void }) {
                         <Button type="button" variant="outline" size="icon" className="size-7" aria-label={`Add one replacement ${item.name}`} disabled={replacementQty >= item.qty} onClick={() => setReplacementQty(item.productId, replacementQty + 1)}><Plus className="size-3" /></Button>
                         <div className="flex items-center gap-1">
                           <Label htmlFor={`replacement-adjustment-${item.productId}`} className="whitespace-nowrap text-[11px] text-muted-foreground">Extra +/-</Label>
-                          <ReplacementAdjustmentInput value={replacementAdjustment} label={`Optional replacement cash adjustment for ${item.name}`} onCommit={(n) => setReplacementAdjustment(item.productId, n)} />
+                          <ReplacementAdjustmentInput id={`replacement-adjustment-${item.productId}`} value={replacementAdjustment} label={`Optional replacement cash adjustment for ${item.name}`} onCommit={(n) => setReplacementAdjustment(item.productId, n)} />
                         </div>
                         <Button type="button" size="sm" variant="outline" onClick={() => setReplacementMode(item.productId, true)}>Price difference</Button>
                       </div>
