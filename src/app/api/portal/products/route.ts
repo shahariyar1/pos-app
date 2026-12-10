@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { withApi, rx, type MongoFilter } from "@/lib/api-handler";
-import { SELECT, mergeProducts, viewsForIds } from "@/lib/portal-products";
+import { SELECT, viewsForIds } from "@/lib/portal-products";
 import { Product } from "@/models/product";
 
 const isId = (s: string) => /^[a-f\d]{24}$/i.test(s);
@@ -33,11 +33,23 @@ export const GET = withApi(async (req) => {
     Product.find(filter).select(SELECT).lean(),
     Product.distinct("group", { isActive: true }),
   ]);
-  const merged = mergeProducts(products);
+
+  // Resolve stock using the same all-shelf aggregation as the product detail page.
+  // Searching first and merging only those matches can under/over-report stock when
+  // duplicate shelf records do not all match the same search text.
+  const views = await viewsForIds(products.map((p) => String(p._id)));
+  const unique = new Map<string, (typeof views)[number]>();
+  for (const p of views) {
+    const key = `${p.name.toLowerCase()}|${p.code.toLowerCase()}|${p.group.toLowerCase()}|${p.price}`;
+    if (!unique.has(key)) unique.set(key, p);
+  }
+  const available = [...unique.values()]
+    .filter((p) => p.available > 0)
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   return NextResponse.json({
-    data: merged.slice(0, limit),
-    total: merged.length,
+    data: available.slice(0, limit),
+    total: available.length,
     groups: groups.filter(Boolean).sort(),
     regulars: [],
   });
