@@ -14,6 +14,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useMounted } from "@/hooks/use-mounted";
 import { fetcher, qs } from "@/lib/fetcher";
 import { cn, formatMoney, round2 } from "@/lib/utils";
+import { cloudinaryImageSrcSet, cloudinaryImageUrl } from "@/lib/image";
 import { portalCount, portalTotal, usePortalCart } from "@/stores/portal-cart";
 import type { PortalProduct, PortalProducts } from "@/types";
 
@@ -50,11 +51,28 @@ function ProductCard({ p }: { p: PortalProduct }) {
       {images.length > 1 ? (
         <div className="grid grid-cols-2 gap-2">
           {images.slice(0, 2).map((image, index) => (
-            <img key={`${image.publicId}-${index}`} src={image.url} alt={`${p.name} ${index + 1}`} className="aspect-square w-full rounded-lg bg-muted object-contain" />
+            <img
+              key={`${image.publicId}-${index}`}
+              src={cloudinaryImageUrl(image.url, 480)}
+              srcSet={cloudinaryImageSrcSet(image.url, [320, 480, 640, 960])}
+              sizes="(min-width: 640px) 50vw, 50vw"
+              alt={`${p.name} ${index + 1}`}
+              loading="lazy"
+              decoding="async"
+              className="aspect-square w-full rounded-lg bg-muted object-contain"
+            />
           ))}
         </div>
       ) : images.length === 1 ? (
-        <img src={images[0].url} alt={p.name} className="aspect-square w-full rounded-lg bg-muted object-contain" />
+        <img
+          src={cloudinaryImageUrl(images[0].url, 480)}
+          srcSet={cloudinaryImageSrcSet(images[0].url, [320, 480, 640, 960])}
+          sizes="(min-width: 640px) 50vw, 50vw"
+          alt={p.name}
+          loading="lazy"
+          decoding="async"
+          className="aspect-square w-full rounded-lg bg-muted object-contain"
+        />
       ) : (
         <div className="flex aspect-square items-center justify-center rounded-lg bg-muted text-xs text-muted-foreground">No image</div>
       )}
