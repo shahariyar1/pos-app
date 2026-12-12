@@ -13,6 +13,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useMounted } from "@/hooks/use-mounted";
 import { fetcher, qs } from "@/lib/fetcher";
 import { cn, formatMoney, round2 } from "@/lib/utils";
+import { cloudinaryImageSrcSet, cloudinaryImageUrl } from "@/lib/image";
 import { cartCount, cartSubtotal, useCart } from "@/stores/cart-store";
 import type { Product, ProductsResponse } from "@/types";
 import { MemoPanel } from "./memo-panel";
@@ -41,8 +42,12 @@ function ProductCard({ product, returnTo }: { product: Product; returnTo: string
     >
       {product.imageUrl ? (
         <img
-          src={product.imageUrl}
+          src={cloudinaryImageUrl(product.imageUrl, 480)}
+          srcSet={cloudinaryImageSrcSet(product.imageUrl, [320, 480, 640, 960])}
+          sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 50vw"
           alt={product.name}
+          loading="lazy"
+          decoding="async"
           className="aspect-square w-full rounded-lg bg-muted object-contain"
         />
       ) : (
