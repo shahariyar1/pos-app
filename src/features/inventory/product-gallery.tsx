@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { cloudinaryImageSrcSet, cloudinaryImageUrl } from "@/lib/image";
 
 type GalleryImage = {
   url: string;
@@ -28,8 +29,13 @@ export function ProductGallery({
   return (
     <div className="space-y-3">
       <img
-        src={images[selectedImage].url}
+        src={cloudinaryImageUrl(images[selectedImage].url, 1200)}
+        srcSet={cloudinaryImageSrcSet(images[selectedImage].url, [640, 960, 1200, 1600])}
+        sizes="(min-width: 768px) 50vw, 100vw"
         alt={name}
+        loading="eager"
+        fetchPriority="high"
+        decoding="async"
         className="aspect-square w-full rounded-lg bg-muted object-contain"
       />
 
@@ -46,8 +52,12 @@ export function ProductGallery({
             }`}
           >
             <img
-              src={image.url}
+              src={cloudinaryImageUrl(image.url, 160)}
+              srcSet={cloudinaryImageSrcSet(image.url, [120, 160, 240])}
+              sizes="(min-width: 768px) 12vw, 25vw"
               alt={`${name} ${index + 1}`}
+              loading="lazy"
+              decoding="async"
               className="aspect-square w-full bg-muted object-cover"
             />
           </button>
