@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { withApi, rx, type MongoFilter } from "@/lib/api-handler";
-import { SELECT, viewsForIds } from "@/lib/portal-products";
+import { SELECT, mergeProducts, viewsForIds } from "@/lib/portal-products";
 import { Product } from "@/models/product";
 
 const isId = (s: string) => /^[a-f\d]{24}$/i.test(s);
@@ -24,28 +24,21 @@ export const GET = withApi(async (req) => {
   const group = sp.get("group");
   const limit = Math.min(Number(sp.get("limit")) || 60, 300);
 
-  const filter: MongoFilter = { isActive: true };
-  if (group) filter.group = group;
-  const tokens = q.split(/\s+/).filter(Boolean);
-  if (tokens.length) filter.$and = tokens.map((t) => ({ $or: [{ name: rx(t) }, { code: rx(t) }] }));
-
+  // Read the active catalog once, then merge duplicate shelf records in memory.
+  // Calling viewsForIds here caused one additional database query per product (N+1),
+  // which made the public shop stay on skeleton cards for a long time.
   const [products, groups] = await Promise.all([
-    Product.find(filter).select(SELECT).lean(),
+    Product.find({ isActive: true }).select(SELECT).lean(),
     Product.distinct("group", { isActive: true }),
   ]);
 
-  // Resolve stock using the same all-shelf aggregation as the product detail page.
-  // Searching first and merging only those matches can under/over-report stock when
-  // duplicate shelf records do not all match the same search text.
-  const views = await viewsForIds(products.map((p) => String(p._id)));
-  const unique = new Map<string, (typeof views)[number]>();
-  for (const p of views) {
-    const key = `${p.name.toLowerCase()}|${p.code.toLowerCase()}|${p.group.toLowerCase()}|${p.price}`;
-    if (!unique.has(key)) unique.set(key, p);
-  }
-  const available = [...unique.values()]
+  const tokens = q.toLocaleLowerCase().split(/\\s+/).filter(Boolean);
+  const available = mergeProducts(products)
     .filter((p) => p.available > 0)
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .filter((p) => !group || p.group === group)
+    .filter((p) => tokens.every((token) =>
+      p.name.toLocaleLowerCase().includes(token) || p.code.toLocaleLowerCase().includes(token)
+    ));
 
   return NextResponse.json({
     data: available.slice(0, limit),
