@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { withApi, rx, type MongoFilter } from "@/lib/api-handler";
+import { withApi } from "@/lib/api-handler";
 import { SELECT, mergeProducts, viewsForIds } from "@/lib/portal-products";
 import { Product } from "@/models/product";
 
