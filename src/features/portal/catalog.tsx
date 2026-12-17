@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useMounted } from "@/hooks/use-mounted";
-import { fetcher, qs } from "@/lib/fetcher";
+import { errorMessage, fetcher, qs } from "@/lib/fetcher";
 import { cn, formatMoney, round2 } from "@/lib/utils";
 import { cloudinaryImageSrcSet, cloudinaryImageUrl } from "@/lib/image";
 import { portalCount, portalTotal, usePortalCart } from "@/stores/portal-cart";
@@ -111,7 +111,7 @@ export function Catalog() {
   const count = usePortalCart((s) => portalCount(s.items));
   const total = usePortalCart((s) => portalTotal(s.items));
 
-  const { data, isLoading } = useSWR<PortalProducts>(`/api/portal/products${qs({ q: dq, group, limit })}`, fetcher);
+  const { data, error, isLoading, mutate } = useSWR<PortalProducts>(`/api/portal/products${qs({ q: dq, group, limit })}`, fetcher);
 
   return (
     <div className="space-y-4">
@@ -134,7 +134,12 @@ export function Catalog() {
         </div>
       )}
 
-      {isLoading ? (
+      {error && !data ? (
+        <div className="rounded-lg border border-destructive/30 p-6 text-center">
+          <p className="text-sm text-destructive">{errorMessage(error)}</p>
+          <Button className="mt-3" variant="outline" onClick={() => mutate()}>Try again</Button>
+        </div>
+      ) : isLoading && !data ? (
         <div className="grid grid-cols-2 gap-3">
           {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-56 rounded-xl" />)}
         </div>
