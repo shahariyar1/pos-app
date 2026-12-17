@@ -32,7 +32,7 @@ export const GET = withApi(async (req) => {
     Product.distinct("group", { isActive: true }),
   ]);
 
-  const tokens = q.toLocaleLowerCase().split(/\\s+/).filter(Boolean);
+  const tokens = q.toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const available = mergeProducts(products)
     .filter((p) => p.available > 0)
     .filter((p) => !group || p.group === group)
