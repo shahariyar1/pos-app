@@ -86,7 +86,7 @@ function ProductCard({ p }: { p: PortalProduct }) {
 /** The shop window: search, groups, and a cart bar. */
 export function Catalog() {
   const [q, setQ] = useState("");
-  const [group, setGroup] = useState<string | null>(null);
+  const [group, setGroup] = useState<string | null>("Display");
   const [limit, setLimit] = useState(60);
   const dq = useDebounce(q.trim(), 200);
   const mounted = useMounted();
