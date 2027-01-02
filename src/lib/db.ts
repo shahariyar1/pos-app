@@ -12,6 +12,36 @@ export async function connectDB() {
   cache.promise ??= mongoose.connect(uri, { bufferCommands: false, maxPoolSize: 10 });
   try {
     cache.conn = await cache.promise;
+    // Migrate the legacy unique index so only active products participate.
+    // This keeps historical soft-deleted records without letting them block edits.
+    const products = mongoose.connection.collection("products");
+    const indexes = await products.indexes();
+    const legacyIndex = indexes.find(
+      (index) =>
+        index.name === "code_1_name_1_location_1" &&
+        index.unique === true &&
+        !index.partialFilterExpression,
+    );
+    if (legacyIndex) {
+      await products.dropIndex(legacyIndex.name!);
+    }
+    const activeUniqueIndex = indexes.find(
+      (index) =>
+        index.name === "code_1_name_1_location_1" &&
+        index.unique === true &&
+        !!index.partialFilterExpression,
+    );
+    if (!activeUniqueIndex) {
+      await products.createIndex(
+        { code: 1, name: 1, location: 1 },
+        {
+          name: "code_1_name_1_location_1",
+          unique: true,
+          collation: { locale: "en", strength: 2 },
+          partialFilterExpression: { isActive: true },
+        },
+      );
+    }
   } catch (err) {
     cache.promise = null;
     throw err;
