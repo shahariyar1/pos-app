@@ -82,6 +82,8 @@ ProductSchema.index(
   {
     unique: true,
     collation: { locale: "en", strength: 2 },
+    // Deleted (inactive) records must not block moving an active product to a location.
+    partialFilterExpression: { isActive: true },
   }
 );
 
